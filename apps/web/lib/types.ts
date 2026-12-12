@@ -161,3 +161,44 @@ export interface Fixture {
   };
   evidence: Record<string, Record<string, unknown>>;
 }
+
+export interface EvalRow {
+  slug: string;
+  number: number;
+  truth: { category: string; culprit: string | null; inconclusive: boolean };
+  answer: { status: ReportStatus; category: string; culprit: string | null; confidence: Confidence };
+  category_correct: boolean;
+  culprit_correct: boolean;
+  key_record_recall: number | null;
+  key_series_recall: number | null;
+  decoy_blamed: boolean;
+  wrong_and_conclusive: boolean;
+  runbook_first: boolean | null;
+  tool_calls: number;
+  model_calls: number;
+}
+export interface EvalRate {
+  correct: number;
+  of: number;
+}
+export interface EvalGroup {
+  summary: {
+    scenarios: number;
+    category: EvalRate;
+    culprit: EvalRate;
+    runbook_first: EvalRate;
+    inconclusive_handled: EvalRate;
+    mean_key_record_recall: number | null;
+    mean_key_series_recall: number | null;
+    decoys_blamed: number;
+    wrong_and_conclusive: number;
+    all_within_budget: boolean;
+    model_calls: number;
+  };
+  scenarios: EvalRow[];
+}
+export interface EvalReport {
+  mode: string;
+  development: EvalGroup;
+  held_out: EvalGroup;
+}

@@ -21,7 +21,7 @@ const STEPS = ["intake", "baseline", "plan", "gather", "retrieve", "hypothesise"
 
 const HONEST = [
   "This demo replays recorded runs of the real pipeline on synthetic incidents. No model was called, and no real system is touched.",
-  "The rules-only path found the right cause in all 8 scenarios. Those scenarios were used to build the rules, so that is a regression result, not an accuracy claim.",
+  "The rules-only path found the right cause in all 8 development scenarios, which were used to build the rules, so that is a regression result. Two more were written afterwards and run once: both were right, but two is far too few to claim an accuracy rate. The Evaluation page shows all of it.",
   "The role switcher is a demo aid, not authentication. The live API enforces roles server-side and rejects a viewer or responder who tries to approve.",
   "Approved actions run through a simulator. The code path that would run a real action is only reachable after an approval record exists.",
 ];

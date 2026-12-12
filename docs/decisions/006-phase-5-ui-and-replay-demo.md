@@ -49,8 +49,8 @@ Colour stays in `globals.css`. Three tokens were added there (a quiet tint each 
 | --- | --- |
 | API tests (pytest, real Postgres) | 256 pass |
 | Web unit tests (Vitest) | 57 pass |
-| Browser tests (Playwright, production build, desktop and phone) | 27 pass, 1 skipped by design (a desktop-only keyboard shortcut) |
-| Accessibility (axe, WCAG 2.0/2.1/2.2 A and AA) on four pages, serious or critical only | 0 violations |
+| Browser tests (Playwright, production build, desktop and phone) | 31 pass, 1 skipped by design (a desktop-only keyboard shortcut) |
+| Accessibility (axe, WCAG 2.0/2.1/2.2 A and AA) on five pages, serious or critical only | 0 violations |
 | Mutation: let a responder approve | caught by a test; code restored |
 
 The browser tests found real problems the unit tests could not: low text contrast on the SEV1 badge and a few small labels, a 404 that returned 200, and role names that were lowercase in the DOM. All were fixed, then re-run.

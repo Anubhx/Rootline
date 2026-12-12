@@ -102,6 +102,13 @@ test("unknown incidents get a designed not-found page", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /does not exist/i })).toBeVisible();
 });
 
+test("evaluation shows development and held-out results apart, with the caveat", async ({ page }) => {
+  await page.goto("/evaluation");
+  await expect(page.getByRole("heading", { name: /Development scenarios/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Held-out scenarios/ })).toBeVisible();
+  await expect(page.getByRole("note")).toContainText("Read these numbers carefully");
+});
+
 test("health says plainly that the demo has no API", async ({ page }) => {
   await page.goto("/health");
   await expect(page.getByText("No API connected")).toBeVisible();
@@ -119,7 +126,7 @@ test("keyboard: skip link works and Ctrl+K opens search", async ({ page }, info)
   await expect(page).toHaveURL(/memory_leak/);
 });
 
-for (const path of ["/", "/about", "/incidents/bad_deploy", "/incidents/missing_telemetry/investigate"]) {
+for (const path of ["/", "/about", "/evaluation", "/incidents/bad_deploy", "/incidents/missing_telemetry/investigate"]) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path.endsWith("/investigate")) await finishRun(page);

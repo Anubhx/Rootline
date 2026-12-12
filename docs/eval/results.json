@@ -1,0 +1,333 @@
+{
+ "development": {
+  "scenarios": [
+   {
+    "answer": {
+     "category": "bad_deploy",
+     "confidence": "high",
+     "culprit": "dep:checkout:v2.14.0",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.75,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 1,
+    "runbook_first": true,
+    "slug": "bad_deploy",
+    "tool_calls": 16,
+    "truth": {
+     "category": "bad_deploy",
+     "culprit": "dep:checkout:v2.14.0",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "db_pool_exhaustion",
+     "confidence": "medium",
+     "culprit": "checkout:db_pool",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.5,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 2,
+    "runbook_first": true,
+    "slug": "db_pool_exhaustion",
+    "tool_calls": 15,
+    "truth": {
+     "category": "db_pool_exhaustion",
+     "culprit": "checkout:db_pool",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "dependency_503",
+     "confidence": "medium",
+     "culprit": "payments",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.5,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 3,
+    "runbook_first": true,
+    "slug": "dependency_503",
+    "tool_calls": 15,
+    "truth": {
+     "category": "dependency_503",
+     "culprit": "payments",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "memory_leak",
+     "confidence": "high",
+     "culprit": "checkout:memory",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 1.0,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 4,
+    "runbook_first": true,
+    "slug": "memory_leak",
+    "tool_calls": 16,
+    "truth": {
+     "category": "memory_leak",
+     "culprit": "checkout:memory",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "queue_backlog",
+     "confidence": "medium",
+     "culprit": "orders-worker:capacity",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.0,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 5,
+    "runbook_first": true,
+    "slug": "queue_backlog",
+    "tool_calls": 13,
+    "truth": {
+     "category": "queue_backlog",
+     "culprit": "orders-worker:capacity",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "bad_timeout_config",
+     "confidence": "high",
+     "culprit": "dep:checkout:cfg-118",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.75,
+    "key_series_recall": 0.75,
+    "model_calls": 0,
+    "number": 6,
+    "runbook_first": true,
+    "slug": "bad_timeout_config",
+    "tool_calls": 16,
+    "truth": {
+     "category": "bad_timeout_config",
+     "culprit": "dep:checkout:cfg-118",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "dependency_503",
+     "confidence": "medium",
+     "culprit": "payments",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.5,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 7,
+    "runbook_first": true,
+    "slug": "misleading_deploy",
+    "tool_calls": 16,
+    "truth": {
+     "category": "dependency_503",
+     "culprit": "payments",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "insufficient_evidence",
+     "confidence": "low",
+     "culprit": null,
+     "status": "inconclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": true,
+    "key_record_recall": null,
+    "key_series_recall": null,
+    "model_calls": 0,
+    "number": 8,
+    "runbook_first": true,
+    "slug": "missing_telemetry",
+    "tool_calls": 16,
+    "truth": {
+     "category": "insufficient_evidence",
+     "culprit": null,
+     "inconclusive": true
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   }
+  ],
+  "summary": {
+   "all_within_budget": true,
+   "category": {
+    "correct": 8,
+    "of": 8
+   },
+   "claims_rejected": 0,
+   "culprit": {
+    "correct": 8,
+    "of": 8
+   },
+   "decoys_blamed": 0,
+   "inconclusive_handled": {
+    "correct": 1,
+    "of": 1
+   },
+   "mean_key_record_recall": 0.571,
+   "mean_key_series_recall": 0.964,
+   "model_calls": 0,
+   "runbook_first": {
+    "correct": 8,
+    "of": 8
+   },
+   "scenarios": 8,
+   "wrong_and_conclusive": 0
+  }
+ },
+ "held_out": {
+  "scenarios": [
+   {
+    "answer": {
+     "category": "db_pool_exhaustion",
+     "confidence": "medium",
+     "culprit": "checkout:db_pool",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.5,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 9,
+    "runbook_first": true,
+    "slug": "pool_with_decoy_deploy",
+    "tool_calls": 16,
+    "truth": {
+     "category": "db_pool_exhaustion",
+     "culprit": "checkout:db_pool",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   },
+   {
+    "answer": {
+     "category": "bad_deploy",
+     "confidence": "high",
+     "culprit": "dep:checkout:v2.18.0",
+     "status": "conclusive"
+    },
+    "category_correct": true,
+    "claims_rejected": 0,
+    "culprit_correct": true,
+    "decoy_blamed": false,
+    "inconclusive_handled": null,
+    "key_record_recall": 0.75,
+    "key_series_recall": 1.0,
+    "model_calls": 0,
+    "number": 10,
+    "runbook_first": true,
+    "slug": "slow_onset_deploy",
+    "tool_calls": 16,
+    "truth": {
+     "category": "bad_deploy",
+     "culprit": "dep:checkout:v2.18.0",
+     "inconclusive": false
+    },
+    "within_budget": true,
+    "wrong_and_conclusive": false
+   }
+  ],
+  "summary": {
+   "all_within_budget": true,
+   "category": {
+    "correct": 2,
+    "of": 2
+   },
+   "claims_rejected": 0,
+   "culprit": {
+    "correct": 2,
+    "of": 2
+   },
+   "decoys_blamed": 0,
+   "inconclusive_handled": {
+    "correct": 0,
+    "of": 0
+   },
+   "mean_key_record_recall": 0.625,
+   "mean_key_series_recall": 1.0,
+   "model_calls": 0,
+   "runbook_first": {
+    "correct": 2,
+    "of": 2
+   },
+   "scenarios": 2,
+   "wrong_and_conclusive": 0
+  }
+ },
+ "mode": "rules only: no model was called"
+}

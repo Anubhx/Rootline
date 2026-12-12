@@ -1,6 +1,6 @@
 "use client";
 
-import { Activity, BookOpenText, Inbox, type LucideIcon } from "lucide-react";
+import { Activity, BookOpenText, Gauge, Inbox, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ type Item = { href: string; label: string; Icon: LucideIcon };
 // Only routes that exist. Screens are added to this list as their phase lands.
 export const NAV_ITEMS: Item[] = [
   { href: "/", label: "Incidents", Icon: Inbox },
+  { href: "/evaluation", label: "Evaluation", Icon: Gauge },
   { href: "/about", label: "How it works", Icon: BookOpenText },
   { href: "/health", label: "Health", Icon: Activity },
 ];

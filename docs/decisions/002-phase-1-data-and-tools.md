@@ -44,3 +44,13 @@ Three deliberate bugs were introduced and each was caught: missing telemetry rep
 
 ## Dependencies
 None added in this phase.
+
+## Operational note: this repository uses SHA-256 object names
+The GitHub repository was created with SHA-256 hashes (commit IDs are 64 characters, not 40).
+`actions/checkout` starts a SHA-1 repository, so it failed with "couldn't find remote ref".
+CI now checks out by hand (`git init --object-format=sha256`, then fetch the commit). That
+is fine for a public repository. Consequences to remember:
+- Any tool that assumes 40-character commit IDs may fail the same way. This includes
+  GitHub-integrated deploy hooks, so deploy from the CLI or recreate the repo as SHA-1.
+- Recreating the repository as SHA-1 would remove the workaround. It means deleting and
+  re-creating the GitHub repository, so it is the owner's call, not something to do silently.

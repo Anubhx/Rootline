@@ -29,9 +29,7 @@ def test_readiness_ok_when_db_and_pgvector_present() -> None:
 
 
 def test_readiness_fails_when_db_unreachable() -> None:
-    res = make_client(DbStatus(reachable=False, pgvector=False, error="connection refused")).get(
-        "/health/ready"
-    )
+    res = make_client(DbStatus(reachable=False, pgvector=False, error="connection refused")).get("/health/ready")
     assert res.status_code == 503
     body = res.json()
     assert body["status"] == "failing"
@@ -47,7 +45,7 @@ def test_readiness_fails_when_pgvector_missing() -> None:
 
 
 def test_readiness_does_not_leak_connection_details() -> None:
-    res = make_client(
-        DbStatus(reachable=False, pgvector=False, error="postgresql://user:secret@db/x failed")
-    ).get("/health/ready")
+    res = make_client(DbStatus(reachable=False, pgvector=False, error="postgresql://user:secret@db/x failed")).get(
+        "/health/ready"
+    )
     assert "secret" not in res.text

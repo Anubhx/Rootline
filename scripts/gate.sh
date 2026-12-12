@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Phase 0 gate: health checks pass.
-#   1. API tests and lint, web tests, lint, typecheck, build  (no Docker, no AI)
+# Gate script. Covers Phase 0 (health) and Phase 1 (tools tested with no AI).
+#   1. API tests and lint, web tests, lint, typecheck, build  (no AI; real Postgres)
 #   2. Compose up: db, api, web all report healthy
 #   3. Live checks against the running stack, including a failure drill:
 #      stop the database and prove readiness turns red instead of staying green.
@@ -17,24 +17,30 @@ set -a; source .env; set +a
 API="http://127.0.0.1:${API_PORT:-8100}"
 WEB="http://127.0.0.1:${WEB_PORT:-3100}"
 
+cleanup() {
+  rm -rf "${TMP:-}"
+  [[ $KEEP -eq 1 ]] || docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+}
+TMP=$(mktemp -d)
+trap cleanup EXIT
+
+step "Database: start Postgres with pgvector"
+docker compose up -d db --wait --wait-timeout 120
+export DATABASE_URL="postgresql://${POSTGRES_USER:-rootline}:${POSTGRES_PASSWORD}@127.0.0.1:${DB_PORT:-5440}/${POSTGRES_DB:-rootline}"
+export ROOTLINE_REQUIRE_DB=1   # database tests must run, never skip, in the gate
+
 step "API: lint and tests"
 (cd apps/api
   [[ -d .venv ]] || python3 -m venv .venv
   .venv/bin/pip install -q -e ".[dev]"
   .venv/bin/ruff check . && .venv/bin/ruff format --check .
-  .venv/bin/pytest -q)
+  .venv/bin/pytest -q
+  .venv/bin/python -m app.seed)
 
 step "Web: lint, typecheck, tests, build"
 (cd apps/web
   [[ -d node_modules ]] || npm ci
   npm run lint && npm run typecheck && npm test && npm run build)
-
-TMP=$(mktemp -d)
-cleanup() {
-  rm -rf "$TMP"
-  [[ $KEEP -eq 1 ]] || docker compose down -v --remove-orphans >/dev/null 2>&1 || true
-}
-trap cleanup EXIT
 
 step "Compose: build and wait for healthy"
 docker compose up -d --build --wait --wait-timeout 180
@@ -62,4 +68,4 @@ echo "$page" | grep -q 'A check is failing' || fail "web page must show failing,
 echo "$page" | grep -q 'All checks passed' && fail "web page claims healthy with db down"
 docker compose start db >/dev/null
 
-printf '\nGATE PASSED: Phase 0 health checks pass.\n'
+printf '\nGATE PASSED: health checks pass and tool tests pass with no AI.\n'

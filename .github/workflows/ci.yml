@@ -15,6 +15,18 @@ concurrency:
 jobs:
   api:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: rootline
+          POSTGRES_PASSWORD: rootline-local-dev
+          POSTGRES_DB: rootline
+        ports: ["5440:5432"]
+        options: >-
+          --health-cmd "pg_isready -U rootline" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      ROOTLINE_REQUIRE_DB: "1"
     defaults:
       run:
         working-directory: apps/api

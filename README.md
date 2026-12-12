@@ -17,7 +17,7 @@ When production breaks, the useful question is not "what does the AI think?" but
 - **Inconclusive is an answer.** Missing telemetry is reported as missing. A tool that could not look is never "no issue found".
 - **Reads are free, writes need a person.** Anything that changes a system pauses for an approver, with a written reason, and lands on an audit trail.
 - **Retrieved text is data.** Logs, tickets and runbooks are fenced as untrusted. Nothing in them can instruct the investigation.
-- **A hard budget.** At most 8 model calls, 20 tool calls and 3 minutes per run.
+- **A hard budget.** At most 8 model calls, 20 tool calls and 3 minutes per run. The clock is checked between steps: past it, model steps are skipped, the rules' answer stands, and the run says it ran out of time. A single model call already in flight is not interrupted.
 
 All data is synthetic. No real system is touched.
 

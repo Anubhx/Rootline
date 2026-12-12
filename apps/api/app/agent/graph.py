@@ -11,6 +11,8 @@ whether evidence exists, never picks the conclusion, and any failure falls back 
 from __future__ import annotations
 
 import operator
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Annotated, Any, TypedDict
@@ -46,6 +48,7 @@ NODES = (
     "approve",
 )
 LLM_FAILURES = (LLMError, BadOutput, BudgetExceeded, ReplayMiss)
+RUN_SECONDS = 180.0  # hard rule 6
 
 
 class State(TypedDict, total=False):
@@ -80,10 +83,21 @@ class AgentDeps:
     router: LLMRouter | None = None
     retriever: Retriever | None = None
     approvals: PgApprovals | None = None
+    run_seconds: float = RUN_SECONDS
+    clock: Callable[[], float] = time.monotonic
     gateway: ToolGateway = field(init=False)
+    _started: float | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self.gateway = ToolGateway(self.store)
+
+    def start(self) -> None:
+        if self._started is None:
+            self._started = self.clock()
+
+    def expired(self) -> bool:
+        """Hard rule 6: a run gets three minutes. Time spent waiting for a human to approve is not counted."""
+        return self._started is not None and self.clock() - self._started > self.run_seconds
 
     @staticmethod
     def of(
@@ -136,6 +150,17 @@ def build_graph(
             meta["errors"].append(error)
         return meta
 
+    def time_up(state: State, ev: list[dict[str, Any]], node: str) -> dict[str, Any] | None:
+        """If the run is out of time, say so and return the new meta. A slow run is never mistaken for a clean one."""
+        if not deps.expired():
+            return None
+        meta = llm_meta(state)
+        if "time_limit" not in meta["degraded_stages"]:
+            meta["degraded_stages"].append("time_limit")
+            meta["errors"].append("run time limit reached; model steps skipped")
+        ev.append(_ev(state, "llm_degraded", node, error="TimeLimit"))
+        return meta
+
     def audit_events(state: State, node: str, since: int) -> list[dict[str, Any]]:
         return [
             _ev(state, "tool_finished", node, tool=a.tool, status=a.status, n_records=a.n_records)
@@ -144,6 +169,7 @@ def build_graph(
 
     # ---- nodes ---------------------------------------------------------------------
     def intake(state: State) -> State:
+        deps.start()
         incident = {
             "service": alert.service,
             "alert_id": alert.id,
@@ -182,7 +208,9 @@ def build_graph(
         ev = [_ev(state, "node_started", "plan")]
         out: dict[str, Any] = {"rationale": "offline: baseline facts only", "extra_requests": []}
         meta = state["llm"]
-        if rt is not None and state.get("loop", 0) < 2:
+        late = time_up(state, ev, "plan") if rt is not None and state.get("loop", 0) < 2 else None
+        meta = late or meta
+        if rt is not None and late is None and state.get("loop", 0) < 2:
             data = {
                 "incident": state["incident"],
                 "finding_category": state["finding"]["category"],
@@ -261,7 +289,9 @@ def build_graph(
         f = state["finding"]
         hyps: HypothesesOut | None = None
         meta = state["llm"]
-        if rt is not None:
+        late = time_up(state, ev, "hypothesise") if rt is not None else None
+        meta = late or meta
+        if rt is not None and late is None:
             data = {
                 "finding_category": f["category"],
                 "finding_summary": f["summary"],
@@ -371,7 +401,9 @@ def build_graph(
         f, d = state["finding"], state["decision"]
         rep: ReportOut | None = None
         meta = state["llm"]
-        if rt is not None:
+        late = time_up(state, ev, "report") if rt is not None else None
+        meta = late or meta
+        if rt is not None and late is None:
             data = {
                 "decision": d,
                 "finding_category": f["category"],

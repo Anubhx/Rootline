@@ -421,3 +421,71 @@ def test_a_proposal_cannot_reopen_a_blind_investigation() -> None:
     router, _ = make_router(proposing_model([dep.id, dep.commit_sha]))
     st = investigate(s, router=router, checkpointer=InMemorySaver(), thread_id="nm4")
     assert st["decision"]["status"] == "inconclusive" and st["loop"] == 0
+
+
+# ---- hard rule 6: three minutes per run --------------------------------------------------------
+
+
+class FakeWallClock:
+    """Time that only moves when a test says so, so no test ever waits."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def run_with_clock(slug: str, clock, router, run_seconds: float = 180.0):
+    from app.agent.graph import AgentDeps
+
+    s = generate(slug)
+    deps = AgentDeps.of(s, router)
+    deps.run_seconds = run_seconds
+    deps.clock = clock
+    return investigate(deps, checkpointer=InMemorySaver(), thread_id=f"t-{slug}")
+
+
+def test_a_run_inside_its_time_limit_uses_the_model() -> None:
+    """The control: with time to spare, the model is used, so the next test proves something."""
+    s = generate("bad_deploy")
+    router, _ = make_router(good_model(s))
+    st = run_with_clock("bad_deploy", FakeWallClock(), router)
+    assert st["llm"]["calls_used"] > 0
+    assert "time_limit" not in st["llm"]["degraded_stages"]
+
+
+def test_after_the_time_limit_no_model_call_is_made_and_the_rules_answer_stands() -> None:
+    s = generate("bad_deploy")
+    router, client = make_router(good_model(s))
+    clock = FakeWallClock()
+    original_intake_now = clock.now
+
+    def expiring() -> float:
+        # Time passes after the run starts: the first reading starts the run, every later one is 4 minutes on.
+        expiring.calls += 1
+        return original_intake_now if expiring.calls == 1 else original_intake_now + 240
+
+    expiring.calls = 0
+    st = run_with_clock("bad_deploy", expiring, router)
+    _, offline = run("bad_deploy")
+    assert st["llm"]["calls_used"] == 0 and client.calls == []
+    assert "time_limit" in st["llm"]["degraded_stages"]
+    # The deterministic answer does not depend on the clock.
+    assert st["decision"]["category"] == offline["decision"]["category"] == "bad_deploy"
+    assert st["decision"]["culprit"] == offline["decision"]["culprit"]
+    assert st["report"]["status"] == "conclusive"
+
+
+def test_the_time_limit_is_reported_so_a_slow_run_is_never_mistaken_for_a_clean_one() -> None:
+    s = generate("dependency_503")
+    router, _ = make_router(good_model(s))
+    calls = {"n": 0}
+
+    def expiring() -> float:
+        calls["n"] += 1
+        return 1000.0 if calls["n"] == 1 else 1500.0
+
+    st = run_with_clock("dependency_503", expiring, router)
+    assert "time_limit" in st["llm"]["degraded_stages"]
+    assert any("time" in e.lower() for e in st["llm"]["errors"])

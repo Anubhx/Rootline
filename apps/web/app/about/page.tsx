@@ -14,7 +14,7 @@ const RULES = [
   { Icon: Ban, title: "Inconclusive is an answer", body: "When telemetry is missing, Rootline says so. A tool that could not look is never reported as “no issue found”." },
   { Icon: ShieldCheck, title: "Reads are free, writes need a person", body: "Anything that changes a system pauses for an approver, with a reason, and is written to an audit trail." },
   { Icon: BookLock, title: "Retrieved text is data", body: "Logs, tickets and runbooks are fenced off as untrusted. Nothing inside them can instruct the investigation." },
-  { Icon: Timer, title: "A hard budget", body: "At most 8 model calls, 20 tool calls and 3 minutes per run, so a bad run cannot spiral." },
+  { Icon: Timer, title: "A hard budget", body: "At most 8 model calls, 20 tool calls and 3 minutes per run. Out of time, model steps are skipped and the run says so." },
 ];
 
 const STEPS = ["intake", "baseline", "plan", "gather", "retrieve", "hypothesise", "test", "gate", "report", "verify", "approve"];

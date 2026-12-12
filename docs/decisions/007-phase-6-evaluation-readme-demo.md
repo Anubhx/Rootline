@@ -31,6 +31,14 @@ What the two held-out scenarios are: a pool exhaustion with a docs-only deploy i
 
 The README GIF is recorded from the running production build, not drawn. The recorder clicks through the demo path and saves a screenshot before and after each click, with the click's position. The composer then eases the view in toward the click, glides a cursor there, shows a ripple, reveals the result, and eases back out, with a caption naming each step. It is 36 seconds and 6 MB. The same frames also produce a 1.6 MB MP4.
 
+## A gap found while writing the report
+
+Hard rule 6 says a run gets 8 model calls, 20 tool calls and 3 minutes. The first two were enforced and tested since Phase 3 and Phase 1. **The 3 minutes were not enforced anywhere.** I found this while checking each claim in the report against the code, and the README and About page had repeated it as if it were true.
+
+It is now enforced. The run records a start time at intake. Before each model-assisted step (plan, hypothesise, report) the graph checks the clock; past 180 seconds it skips the model, uses the same offline generators it already falls back to, and records `time_limit` as a degraded stage with the reason, so a slow run is never mistaken for a clean one. The rules' answer is unaffected because it does not depend on the clock. Time spent waiting for a human to approve is not counted.
+
+Four tests cover it with a fake clock (so none waits), including a control proving the model *is* used when there is time. Deliberately making the deadline never expire fails two of them. A limit: the check happens between steps. A single model call already in flight is not interrupted, and the Gemini client has no per-call timeout of its own that has been exercised.
+
 ## Honest limits
 
 - The held-out set has two scenarios. That is a start, not a result.

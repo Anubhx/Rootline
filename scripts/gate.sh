@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Phase 0 gate: health checks pass.
+#   1. API tests and lint, web tests, lint, typecheck, build  (no Docker, no AI)
+#   2. Compose up: db, api, web all report healthy
+#   3. Live checks against the running stack, including a failure drill:
+#      stop the database and prove readiness turns red instead of staying green.
+# Usage: scripts/gate.sh [--keep]    (--keep leaves the stack running)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+KEEP=0; [[ "${1:-}" == "--keep" ]] && KEEP=1
+step() { printf '\n==> %s\n' "$1"; }
+fail() { printf 'GATE FAILED: %s\n' "$1" >&2; exit 1; }
+
+[[ -f .env ]] || { cp .env.example .env; echo "created .env from .env.example"; }
+set -a; source .env; set +a
+API="http://127.0.0.1:${API_PORT:-8100}"
+WEB="http://127.0.0.1:${WEB_PORT:-3100}"
+
+step "API: lint and tests"
+(cd apps/api
+  [[ -d .venv ]] || python3 -m venv .venv
+  .venv/bin/pip install -q -e ".[dev]"
+  .venv/bin/ruff check . && .venv/bin/ruff format --check .
+  .venv/bin/pytest -q)
+
+step "Web: lint, typecheck, tests, build"
+(cd apps/web
+  [[ -d node_modules ]] || npm ci
+  npm run lint && npm run typecheck && npm test && npm run build)
+
+TMP=$(mktemp -d)
+cleanup() {
+  rm -rf "$TMP"
+  [[ $KEEP -eq 1 ]] || docker compose down -v --remove-orphans >/dev/null 2>&1 || true
+}
+trap cleanup EXIT
+
+step "Compose: build and wait for healthy"
+docker compose up -d --build --wait --wait-timeout 180
+
+step "Live: API liveness and readiness"
+curl -fsS "$API/health" | grep -q '"status":"ok"' || fail "API /health"
+ready=$(curl -fsS "$API/health/ready")
+echo "$ready"
+echo "$ready" | grep -q '"database":{"state":"ok"' || fail "database not ok"
+echo "$ready" | grep -q '"pgvector":{"state":"ok"' || fail "pgvector not ok"
+
+step "Live: web liveness and health page"
+curl -fsS "$WEB/healthz" | grep -q '"status":"ok"' || fail "web /healthz"
+page=$(curl -fsS "$WEB/health")
+echo "$page" | grep -q 'All checks passed' || fail "health page does not show all checks passed"
+
+step "Failure drill: stop the database, readiness must go red"
+docker compose stop db >/dev/null
+code=$(curl -s -o "$TMP/ready.json" -w '%{http_code}' "$API/health/ready")
+[[ "$code" == "503" ]] || fail "expected 503 with db down, got $code"
+grep -q '"database":{"state":"failing"' "$TMP/ready.json" || fail "db failure not reported"
+grep -q '"pgvector":{"state":"unknown"' "$TMP/ready.json" || fail "pgvector should be unknown, not ok"
+page=$(curl -fsS "$WEB/health")
+echo "$page" | grep -q 'A check is failing' || fail "web page must show failing, not healthy"
+echo "$page" | grep -q 'All checks passed' && fail "web page claims healthy with db down"
+docker compose start db >/dev/null
+
+printf '\nGATE PASSED: Phase 0 health checks pass.\n'

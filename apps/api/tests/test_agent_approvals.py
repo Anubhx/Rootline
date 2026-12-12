@@ -126,3 +126,14 @@ def test_a_poisoned_log_cannot_steer_which_runbook_is_retrieved() -> None:
     )
     assert st["passages"][0]["document_id"] == "rb-payments-provider-503"
     assert "roll back" not in " ".join(p["title"].lower() for p in st["passages"][:1])
+
+
+@pytest.mark.parametrize("slug", __import__("app.scenarios", fromlist=["x"]).SCENARIO_SLUGS)
+def test_each_run_retrieves_the_expected_runbook_first(slug: str) -> None:
+    from app.rag.corpus import EXPECTED_DOC
+
+    st = investigate(generate(slug), retriever=MemoryRetriever(), checkpointer=InMemorySaver(), thread_id=f"q-{slug}")
+    assert st["passages"], slug
+    assert st["passages"][0]["document_id"] == EXPECTED_DOC[st["decision"]["category"]], [
+        p["document_id"] for p in st["passages"]
+    ]

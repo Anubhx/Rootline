@@ -243,15 +243,12 @@ def build_graph(
         passages: list[dict[str, Any]] = []
         if rv is not None:
             f = state["finding"]
-            svc = deps.store.get_service(alert.service)
             names = set(deps.store.service_names())
-            services = list(
-                dict.fromkeys(
-                    [alert.service, *(svc.dependencies if svc else ())]
-                    + ([f["culprit"]] if f["culprit"] in names else [])
-                )
-            )
-            query = f"{f['summary']} {' '.join(services)}"
+            # Eligible runbooks: the alerting service's, plus the culprit's when the culprit is a service.
+            services = list(dict.fromkeys([alert.service] + ([f["culprit"]] if f["culprit"] in names else [])))
+            # The query is the code-generated summary alone. Service names would drag in unrelated
+            # runbooks (every dependency is a service), and raw log text could be poisoned.
+            query = f["summary"]
             for p in rv.search(query, services, k=4):
                 dump = {**p.model_dump(), "record_type": "passage"}
                 records[p.id] = dump

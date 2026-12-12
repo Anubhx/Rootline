@@ -72,6 +72,15 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Demo path in a browser (desktop and phone), including accessibility checks
+        run: npm run e2e
+      - name: Keep traces when a browser test fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: apps/web/test-results
+          retention-days: 7
 
   stack:
     name: compose health gate

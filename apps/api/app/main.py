@@ -1,13 +1,17 @@
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Callable
 from typing import Literal
 
-from fastapi import FastAPI, Response
+import psycopg
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from app import service
 from app.config import get_settings
 from app.db import DbStatus, check_database
 
@@ -64,7 +68,7 @@ def create_app(db_check: Callable[[], DbStatus] = check_database) -> FastAPI:
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],
-        allow_methods=["GET"],
+        allow_methods=["GET", "POST"],
         allow_headers=["*"],
     )
 
@@ -78,6 +82,47 @@ def create_app(db_check: Callable[[], DbStatus] = check_database) -> FastAPI:
         if result.status != "ok":
             response.status_code = 503
         return result
+
+    def with_db(fn, *args):  # type: ignore[no-untyped-def]
+        try:
+            with psycopg.connect(
+                settings.database_url, autocommit=True, connect_timeout=settings.db_connect_timeout_s
+            ) as c:
+                return fn(c, *args)
+        except service.NotFound as exc:
+            raise HTTPException(404, f"not found: {exc}") from None
+        except psycopg.OperationalError:
+            raise HTTPException(503, "database unavailable") from None
+
+    @app.get("/api/incidents")
+    def incidents():  # type: ignore[no-untyped-def]
+        return with_db(service.list_incidents)
+
+    @app.get("/api/incidents/{incident_id}")
+    def incident(incident_id: str):  # type: ignore[no-untyped-def]
+        return with_db(service.get_incident, incident_id)
+
+    @app.post("/api/incidents/{incident_id}/investigations", status_code=201)
+    def start(incident_id: str):  # type: ignore[no-untyped-def]
+        return with_db(service.run_investigation, settings, incident_id)
+
+    @app.get("/api/investigations/{run_id}")
+    def investigation(run_id: str):  # type: ignore[no-untyped-def]
+        return with_db(service.get_investigation, run_id)
+
+    @app.get("/api/investigations/{run_id}/evidence/{evidence_id}")
+    def evidence(run_id: str, evidence_id: str):  # type: ignore[no-untyped-def]
+        return with_db(service.get_evidence, run_id, evidence_id)
+
+    @app.get("/api/investigations/{run_id}/events")
+    def events(run_id: str):  # type: ignore[no-untyped-def]
+        state = with_db(service.get_investigation, run_id)
+
+        def stream():  # type: ignore[no-untyped-def]
+            for e in state["events"]:
+                yield f"id: {e['seq']}\nevent: {e['type']}\ndata: {json.dumps(e)}\n\n"
+
+        return StreamingResponse(stream(), media_type="text/event-stream")
 
     return app
 

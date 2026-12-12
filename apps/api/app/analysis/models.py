@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -51,3 +51,5 @@ class BaselineReport(Frozen):
     calls_used: int
     failed_calls: tuple[str, ...]
     evidence_ids: tuple[str, ...]
+    records: dict[str, Any] = {}
+    blind: bool = False

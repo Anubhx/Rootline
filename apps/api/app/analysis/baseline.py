@@ -216,6 +216,7 @@ def run_baseline(gw: ToolGateway, ctx: IncidentContext) -> BaselineReport:
             err_l,
             res,
             blind_at=last_metric,
+            blind=True,
         )
 
     # ---- rule 1: connection pool exhaustion ------------------------------------------------
@@ -420,6 +421,7 @@ def _report(
     err_l: ToolResult[LogRecord],
     res: dict[str, ToolResult[MetricPoint]],
     blind_at: datetime | None = None,
+    blind: bool = False,
 ) -> BaselineReport:
     onsets: list[MetricPoint] = [p for p in (err_onset, lat_onset, *dep_onset.values()) if p]
     for name in ("memory_mb", "queue_depth", "db_pool_in_use"):
@@ -443,4 +445,6 @@ def _report(
         calls_used=len(o.gw.audit),
         failed_calls=tuple(o.failed),
         evidence_ids=tuple(sorted({*o.seen, ctx.alert_id})),
+        records={k: v.model_dump(mode="json") for k, v in o.seen.items()},
+        blind=blind,
     )

@@ -52,6 +52,15 @@ echo "$ready"
 echo "$ready" | grep -q '"database":{"state":"ok"' || fail "database not ok"
 echo "$ready" | grep -q '"pgvector":{"state":"ok"' || fail "pgvector not ok"
 
+step "Live: run an investigation through the API"
+run=$(curl -fsS -X POST "$API/api/incidents/inc:bad_deploy/investigations")
+rid=$(echo "$run" | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])')
+body=$(curl -fsS "$API/api/investigations/$rid")
+echo "$body" | python3 -c 'import sys,json; r=json.load(sys.stdin)["report"]; assert r["status"]=="conclusive" and r["category"]=="bad_deploy" and r["rejections"]==[], r' || fail "scenario 1 investigation"
+inc8=$(curl -fsS -X POST "$API/api/incidents/inc:missing_telemetry/investigations" | python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])')
+curl -fsS "$API/api/investigations/$inc8" | python3 -c 'import sys,json; r=json.load(sys.stdin)["report"]; assert r["status"]=="inconclusive" and not r["interpretation"], r' || fail "scenario 8 must be inconclusive"
+echo "scenario 1 conclusive and cited; scenario 8 inconclusive"
+
 step "Live: web liveness and health page"
 curl -fsS "$WEB/healthz" | grep -q '"status":"ok"' || fail "web /healthz"
 page=$(curl -fsS "$WEB/health")

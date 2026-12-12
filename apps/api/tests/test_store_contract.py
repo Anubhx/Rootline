@@ -2,14 +2,11 @@
 
 from __future__ import annotations
 
-import os
-from collections.abc import Iterator
 from datetime import timedelta
 
 import psycopg
 import pytest
 
-from app.config import get_settings
 from app.migrate import migrate
 from app.pgstore import PgStore
 from app.scenarios import generate
@@ -18,21 +15,6 @@ from app.store import InMemoryStore
 from app.tools.gateway import ToolGateway
 
 SLUGS = ["bad_deploy", "missing_telemetry"]
-
-
-@pytest.fixture(scope="module")
-def conn() -> Iterator[psycopg.Connection]:
-    try:
-        c = psycopg.connect(get_settings().database_url, autocommit=True, connect_timeout=2)
-    except psycopg.OperationalError:
-        if os.environ.get("ROOTLINE_REQUIRE_DB") == "1":
-            raise
-        pytest.skip("Postgres not reachable (start it with docker compose up -d db)")
-    migrate(c)
-    for slug in SLUGS:
-        seed_scenario(c, generate(slug))
-    yield c
-    c.close()
 
 
 def stores(conn: psycopg.Connection, slug: str):

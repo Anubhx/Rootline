@@ -34,6 +34,7 @@ jobs:
         working-directory: apps/api
     steps:
       - name: Checkout (this repository uses SHA-256 object names)
+        working-directory: ${{ github.workspace }}
         run: |
           git init --object-format=sha256 -q .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
@@ -55,6 +56,7 @@ jobs:
         working-directory: apps/web
     steps:
       - name: Checkout (this repository uses SHA-256 object names)
+        working-directory: ${{ github.workspace }}
         run: |
           git init --object-format=sha256 -q .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
@@ -77,6 +79,7 @@ jobs:
     needs: [api, web]
     steps:
       - name: Checkout (this repository uses SHA-256 object names)
+        working-directory: ${{ github.workspace }}
         run: |
           git init --object-format=sha256 -q .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"

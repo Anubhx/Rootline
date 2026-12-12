@@ -88,3 +88,6 @@ if __name__ == "__main__":
     with psycopg.connect(get_settings().database_url, autocommit=True) as c:
         migrate(c)
         print("seeded scenarios:", seed_all(c))
+        from app.rag.index import ingest
+
+        print("indexed passages:", ingest(c))

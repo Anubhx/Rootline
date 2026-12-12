@@ -6,16 +6,22 @@ from collections.abc import Callable
 from typing import Literal
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+from app import approvals as ap_mod
 from app import service
 from app.config import get_settings
 from app.db import DbStatus, check_database
 
 State = Literal["ok", "failing", "unknown"]
+
+
+class DecisionIn(BaseModel):
+    decision: str
+    reason: str
 
 
 class Liveness(BaseModel):
@@ -89,8 +95,14 @@ def create_app(db_check: Callable[[], DbStatus] = check_database) -> FastAPI:
                 settings.database_url, autocommit=True, connect_timeout=settings.db_connect_timeout_s
             ) as c:
                 return fn(c, *args)
-        except service.NotFound as exc:
+        except (service.NotFound, ap_mod.ApprovalNotFound) as exc:
             raise HTTPException(404, f"not found: {exc}") from None
+        except ap_mod.PermissionDenied as exc:
+            raise HTTPException(403, str(exc)) from None
+        except (ap_mod.AlreadyDecided, ap_mod.AlreadyExecuted, ap_mod.NotApproved) as exc:
+            raise HTTPException(409, f"conflict: {exc}") from None
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
         except psycopg.OperationalError:
             raise HTTPException(503, "database unavailable") from None
 
@@ -102,9 +114,39 @@ def create_app(db_check: Callable[[], DbStatus] = check_database) -> FastAPI:
     def incident(incident_id: str):  # type: ignore[no-untyped-def]
         return with_db(service.get_incident, incident_id)
 
+    def principal(role: str, actor: str) -> tuple[str, str]:
+        if role not in ap_mod.ROLES:
+            raise HTTPException(400, f"role must be one of {', '.join(ap_mod.ROLES)}")
+        return role, actor[:64] or "demo-user"
+
     @app.post("/api/incidents/{incident_id}/investigations", status_code=201)
-    def start(incident_id: str):  # type: ignore[no-untyped-def]
-        return with_db(service.run_investigation, settings, incident_id)
+    def start(  # type: ignore[no-untyped-def]
+        incident_id: str,
+        x_rootline_role: str = Header("viewer"),
+        x_rootline_actor: str = Header("demo-user"),
+    ):
+        role, actor = principal(x_rootline_role, x_rootline_actor)
+        if role == "viewer":
+            raise HTTPException(403, "viewers can read but not start investigations")
+        return with_db(service.run_investigation, settings, incident_id, actor)
+
+    @app.post("/api/approvals/{approval_id}/decision")
+    def decide(  # type: ignore[no-untyped-def]
+        approval_id: str,
+        body: DecisionIn,
+        x_rootline_role: str = Header("viewer"),
+        x_rootline_actor: str = Header("demo-user"),
+    ):
+        role, actor = principal(x_rootline_role, x_rootline_actor)
+        return with_db(
+            lambda c: service.decide_approval(
+                c, settings, approval_id, body.decision, actor=actor, role=role, reason=body.reason
+            )
+        )
+
+    @app.get("/api/investigations/{run_id}/audit")
+    def audit(run_id: str):  # type: ignore[no-untyped-def]
+        return with_db(service.get_audit, run_id)
 
     @app.get("/api/investigations/{run_id}")
     def investigation(run_id: str):  # type: ignore[no-untyped-def]

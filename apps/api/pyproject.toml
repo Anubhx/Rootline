@@ -41,3 +41,4 @@ ignore = ["UP046", "UP047"]  # pydantic Generic[T] kept for clarity
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E501"]
 "app/scenarios/catalog.py" = ["E501"]
+"app/rag/corpus.py" = ["E501"]

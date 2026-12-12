@@ -110,12 +110,16 @@ def offline_report(
     ruled_out: list[dict[str, Any]],
     timeline: list[dict[str, Any]],
     incident: dict[str, Any],
+    passages: list[dict[str, Any]] | None = None,
 ) -> ReportOut:
     inconclusive = decision["status"] == "inconclusive"
     facts = [Claim(text=e["title"], evidence_ids=list(e["evidence_ids"])) for e in timeline if e["evidence_ids"]][:8]
     facts += [
         Claim(text=r["text"], evidence_ids=list(r["evidence_ids"])) for r in finding["reasons"] if r["evidence_ids"]
     ]
+    for p in (passages or [])[:2]:
+        note = f" (STALE: superseded by {p['superseded_by']})" if p["stale"] else ""
+        facts.append(Claim(text=f"Runbook match: {p['title']} / {p['heading']}{note}", evidence_ids=[p["id"]]))
     interp: list[InterpClaim] = []
     actions: list[Action] = []
     unknowns = list(UNKNOWNS)

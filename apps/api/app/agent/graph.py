@@ -15,20 +15,36 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import Annotated, Any, TypedDict
 
+from langchain_core.runnables import RunnableConfig
 from langgraph.graph import END, START, StateGraph
+from langgraph.types import interrupt
 
 from app.agent.offline import offline_hypotheses, offline_report
 from app.agent.prompts import build_prompt
 from app.agent.schemas import CATEGORIES, HypothesesOut, PlanOut, ReportOut, ToolRequest
 from app.agent.verify import Decision, verify_report
 from app.analysis.baseline import IncidentContext, run_baseline
+from app.approvals import AlreadyExecuted, PgApprovals
 from app.domain import Alert, Scenario
 from app.llm.errors import BadOutput, BudgetExceeded, LLMError, ReplayMiss
 from app.llm.router import LLMRouter
+from app.rag.search import Retriever
 from app.store import InMemoryStore, TelemetryStore
 from app.tools.gateway import ToolGateway
 
-NODES = ("intake", "baseline", "plan", "gather", "hypothesise", "test", "gate", "report", "verify")
+NODES = (
+    "intake",
+    "baseline",
+    "plan",
+    "gather",
+    "retrieve",
+    "hypothesise",
+    "test",
+    "gate",
+    "report",
+    "verify",
+    "approve",
+)
 LLM_FAILURES = (LLMError, BadOutput, BudgetExceeded, ReplayMiss)
 
 
@@ -45,6 +61,8 @@ class State(TypedDict, total=False):
     hypotheses: list[dict[str, Any]]
     decision: dict[str, Any]
     report_raw: dict[str, Any]
+    passages: list[dict[str, Any]]
+    approvals: list[dict[str, Any]]
     report: dict[str, Any]
     tool_audit: list[dict[str, Any]]
     tool_calls_used: int
@@ -60,16 +78,23 @@ class AgentDeps:
     store: TelemetryStore
     alert: Alert
     router: LLMRouter | None = None
+    retriever: Retriever | None = None
+    approvals: PgApprovals | None = None
     gateway: ToolGateway = field(init=False)
 
     def __post_init__(self) -> None:
         self.gateway = ToolGateway(self.store)
 
     @staticmethod
-    def of(source: Scenario | AgentDeps, router: LLMRouter | None = None) -> AgentDeps:
+    def of(
+        source: Scenario | AgentDeps,
+        router: LLMRouter | None = None,
+        retriever: Retriever | None = None,
+        approvals: PgApprovals | None = None,
+    ) -> AgentDeps:
         if isinstance(source, AgentDeps):
             return source
-        return AgentDeps(InMemoryStore(source), source.alert, router)
+        return AgentDeps(InMemoryStore(source), source.alert, router, retriever, approvals)
 
 
 def _ev(state: State, type_: str, node: str, **detail: Any) -> dict[str, Any]:
@@ -81,9 +106,17 @@ def _seq(state: State, events: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{**e, "seq": n + i} for i, e in enumerate(events)]
 
 
-def build_graph(source: Scenario | AgentDeps, router: LLMRouter | None = None, checkpointer: Any = None):
-    deps = AgentDeps.of(source, router)
+def build_graph(
+    source: Scenario | AgentDeps,
+    router: LLMRouter | None = None,
+    checkpointer: Any = None,
+    retriever: Retriever | None = None,
+    approvals: PgApprovals | None = None,
+):
+    deps = AgentDeps.of(source, router, retriever, approvals)
     rt = deps.router
+    ap = deps.approvals
+    rv = deps.retriever
     gw = deps.gateway
     alert = deps.alert
     ctx = IncidentContext(service=alert.service, fired_at=alert.fired_at, alert_id=alert.id)
@@ -202,6 +235,29 @@ def build_graph(source: Scenario | AgentDeps, router: LLMRouter | None = None, c
             "tool_calls_used": len(gw.audit),
             "events": _seq(state, ev),
         }
+
+    def retrieve(state: State) -> State:
+        """Runbooks and postmortems. The query is built from code-generated text only, never raw logs."""
+        ev = [_ev(state, "node_started", "retrieve")]
+        records = dict(state["records"])
+        passages: list[dict[str, Any]] = []
+        if rv is not None:
+            f = state["finding"]
+            svc = deps.store.get_service(alert.service)
+            names = set(deps.store.service_names())
+            services = list(
+                dict.fromkeys(
+                    [alert.service, *(svc.dependencies if svc else ())]
+                    + ([f["culprit"]] if f["culprit"] in names else [])
+                )
+            )
+            query = f"{f['summary']} {' '.join(services)}"
+            for p in rv.search(query, services, k=4):
+                dump = {**p.model_dump(), "record_type": "passage"}
+                records[p.id] = dump
+                passages.append(dump)
+            ev.append(_ev(state, "evidence_added", "retrieve", count=len(passages)))
+        return {"records": records, "known_ids": sorted(records), "passages": passages, "events": _seq(state, ev)}
 
     def hypothesise(state: State) -> State:
         ev = [_ev(state, "node_started", "hypothesise")]
@@ -343,7 +399,12 @@ def build_graph(source: Scenario | AgentDeps, router: LLMRouter | None = None, c
                 meta = llm_meta(state, "report", type(exc).__name__)
                 ev.append(_ev(state, "llm_degraded", "report", error=type(exc).__name__))
         rep = rep or offline_report(
-            decision=d, finding=f, ruled_out=state["ruled_out"], timeline=state["timeline"], incident=state["incident"]
+            decision=d,
+            finding=f,
+            ruled_out=state["ruled_out"],
+            timeline=state["timeline"],
+            incident=state["incident"],
+            passages=state.get("passages", []),
         )
         return {"report_raw": rep.model_dump(), "llm": meta, "events": _seq(state, ev)}
 
@@ -358,26 +419,67 @@ def build_graph(source: Scenario | AgentDeps, router: LLMRouter | None = None, c
                 ruled_out=state["ruled_out"],
                 timeline=state["timeline"],
                 incident=state["incident"],
+                passages=state.get("passages", []),
             )
             retry = verify_report(fallback, known, d)
             # Keep the model's rejections visible: they are the audit trail of what it got wrong.
             retry.rejections = verified.rejections + retry.rejections
             verified = retry
             meta = llm_meta(state, "report", "unverifiable_model_report")
+        writes = [a for a in verified.actions if a.requires_approval]
+        waiting = ap is not None and bool(writes)
         ev = [
             _ev(state, "node_started", "verify"),
             _ev(state, "report_ready", "verify", status=verified.status, rejected=len(verified.rejections)),
         ]
+        if waiting:
+            ev.append(_ev(state, "approval_requested", "verify", count=len(writes)))
         return {
             "report": verified.model_dump(),
             "llm": meta,
             "ruled_out": state["ruled_out"],
-            "status": "complete",
+            "status": "awaiting_approval" if waiting else "complete",
             "events": _seq(state, ev),
         }
 
+    def approve(state: State, config: RunnableConfig) -> State:
+        """Writes never run here without an approval row. The graph pauses until a human decides."""
+        ev = [_ev(state, "node_started", "approve")]
+        writes = [a for a in state["report"]["actions"] if a["requires_approval"]]
+        if ap is None or not writes:
+            return {"status": "complete", "approvals": [], "events": _seq(state, ev)}
+        run_id = config["configurable"]["thread_id"]
+        ids = ap.create(run_id, writes)  # idempotent: this node runs again after the pause
+        interrupt({"approval_ids": ids})
+        results = []
+        for aid in ids:
+            row = ap.get(aid)
+            outcome = None
+            if row["decision"] == "approved":
+                try:
+                    outcome = ap.execute(aid)
+                except AlreadyExecuted:
+                    outcome = row["execution"]
+            results.append(
+                {
+                    "id": aid,
+                    "title": row["proposal"]["title"],
+                    "decision": row["decision"],
+                    "actor": row["actor"],
+                    "reason": row["reason"],
+                    "executed": outcome is not None,
+                    "outcome": outcome,
+                }
+            )
+            ev.append(_ev(state, "approval_decided", "approve", approval_id=aid, decision=row["decision"]))
+            if outcome is not None:
+                ev.append(_ev(state, "action_executed", "approve", approval_id=aid))
+        return {"approvals": results, "status": "complete", "events": _seq(state, ev)}
+
     g = StateGraph(State)
-    for name, fn in zip(NODES, (intake, baseline, plan, gather, hypothesise, test, gate, report, verify), strict=True):
+    for name, fn in zip(
+        NODES, (intake, baseline, plan, gather, retrieve, hypothesise, test, gate, report, verify, approve), strict=True
+    ):
         g.add_node(name, fn)
     g.add_edge(START, "intake")
     for a, b in zip(NODES, NODES[1:], strict=False):
@@ -386,13 +488,18 @@ def build_graph(source: Scenario | AgentDeps, router: LLMRouter | None = None, c
     g.add_conditional_edges(
         "gate", lambda s: "plan" if s.get("needs_more") else "report", {"plan": "plan", "report": "report"}
     )
-    g.add_edge("verify", END)
+    g.add_edge("approve", END)
     return g.compile(checkpointer=checkpointer)
 
 
 def investigate(
-    source: Scenario | AgentDeps, router: LLMRouter | None = None, checkpointer: Any = None, thread_id: str = "run"
+    source: Scenario | AgentDeps,
+    router: LLMRouter | None = None,
+    checkpointer: Any = None,
+    thread_id: str = "run",
+    retriever: Retriever | None = None,
+    approvals: PgApprovals | None = None,
 ) -> State:
-    graph = build_graph(source, router, checkpointer)
+    graph = build_graph(source, router, checkpointer, retriever, approvals)
     cfg = {"configurable": {"thread_id": thread_id}}
     return graph.invoke({}, cfg)

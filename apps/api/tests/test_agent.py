@@ -116,8 +116,20 @@ def test_offline_runs_are_clean_for_every_scenario(slug: str) -> None:
 def test_events_follow_the_graph_in_order() -> None:
     _, st = run("bad_deploy")
     nodes = [e["node"] for e in st["events"] if e["type"] == "node_started"]
-    assert nodes == ["intake", "baseline", "plan", "gather", "hypothesise", "test", "gate", "report", "verify"]
-    assert st["events"][-1]["type"] == "report_ready"
+    assert nodes == [
+        "intake",
+        "baseline",
+        "plan",
+        "gather",
+        "retrieve",
+        "hypothesise",
+        "test",
+        "gate",
+        "report",
+        "verify",
+        "approve",
+    ]
+    assert any(e["type"] == "report_ready" for e in st["events"])
     assert [e["seq"] for e in st["events"]] == list(range(len(st["events"])))
 
 

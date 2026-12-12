@@ -1,0 +1,1795 @@
+{
+ "changes": [
+  {
+   "commit": {
+    "author": "lee",
+    "files": [
+     "README.md",
+     "web/styles/button.css"
+    ],
+    "message": "Update README and button styles",
+    "sha": "9a2c666"
+   },
+   "id": "dep:checkout:v2.15.1",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:55:00Z",
+   "version": "v2.15.1"
+  }
+ ],
+ "evidence": {
+  "9a2c666": {
+   "author": "lee",
+   "files": [
+    "README.md",
+    "web/styles/button.css"
+   ],
+   "message": "Update README and button styles",
+   "service": "checkout",
+   "sha": "9a2c666",
+   "ts": "2026-03-10T13:35:00Z"
+  },
+  "alert:misleading_deploy": {
+   "fired_at": "2026-03-10T14:00:00Z",
+   "id": "alert:misleading_deploy",
+   "metric": "error_rate",
+   "service": "checkout",
+   "severity": "SEV1",
+   "summary": "Checkout error rate above 5%",
+   "threshold": 0.05
+  },
+  "chunk:pm-2025-08-payments-503:0": {
+   "document_id": "pm-2025-08-payments-503",
+   "heading": "What happened",
+   "id": "chunk:pm-2025-08-payments-503:0",
+   "kind": "postmortem",
+   "record_type": "passage",
+   "score": 0.2754,
+   "stale": false,
+   "superseded_by": null,
+   "text": "The upstream provider returned 503 for forty minutes. A checkout deploy that morning was suspected but was unrelated.",
+   "title": "Postmortem: payments provider outage"
+  },
+  "chunk:rb-checkout-rollback:0": {
+   "document_id": "rb-checkout-rollback",
+   "heading": "When to roll back",
+   "id": "chunk:rb-checkout-rollback:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.3624,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+   "title": "Checkout: rolling back a bad release"
+  },
+  "chunk:rb-payments-provider-503:0": {
+   "document_id": "rb-payments-provider-503",
+   "heading": "Symptoms",
+   "id": "chunk:rb-payments-provider-503:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.3843,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Payments returns 503 Service Unavailable from the upstream provider. Services that call payments, including checkout, show errors that name payments.",
+   "title": "Payments: upstream provider outage"
+  },
+  "chunk:rb-payments-provider-503:1": {
+   "document_id": "rb-payments-provider-503",
+   "heading": "Mitigation",
+   "id": "chunk:rb-payments-provider-503:1",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.4778,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Escalate to the payments owner, check the provider status page, and enable degraded checkout mode if available. Do not roll back downstream services that did not change.",
+   "title": "Payments: upstream provider outage"
+  },
+  "dep:checkout:v2.15.1": {
+   "commit_sha": "9a2c666",
+   "id": "dep:checkout:v2.15.1",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:55:00Z",
+   "version": "v2.15.1"
+  },
+  "log:checkout:00031": {
+   "id": "log:checkout:00031",
+   "level": "ERROR",
+   "message": "payments call failed: 503",
+   "service": "checkout",
+   "trace_id": "tr0580",
+   "ts": "2026-03-10T13:58:18Z"
+  },
+  "log:payments:00031": {
+   "id": "log:payments:00031",
+   "level": "ERROR",
+   "message": "upstream provider returned 503 Service Unavailable",
+   "service": "payments",
+   "trace_id": "tr0580",
+   "ts": "2026-03-10T13:58:13.500000Z"
+  },
+  "met:checkout:error_rate:058": {
+   "id": "met:checkout:error_rate:058",
+   "metric": "error_rate",
+   "service": "checkout",
+   "ts": "2026-03-10T13:58:00Z",
+   "value": 0.01
+  },
+  "met:payments:error_rate:058": {
+   "id": "met:payments:error_rate:058",
+   "metric": "error_rate",
+   "service": "payments",
+   "ts": "2026-03-10T13:58:00Z",
+   "value": 0.01
+  }
+ },
+ "incident": {
+  "alert": {
+   "id": "alert:misleading_deploy",
+   "metric": "error_rate",
+   "threshold": 0.05
+  },
+  "id": "inc:misleading_deploy",
+  "service": "checkout",
+  "severity": "SEV1",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%"
+ },
+ "investigation": {
+  "blind": false,
+  "decision": {
+   "category": "dependency_503",
+   "confidence": "medium",
+   "confidence_reason": "3 signals agree, across 2 kinds of record.",
+   "culprit": "payments",
+   "disagreement": null,
+   "source": "rules",
+   "status": "conclusive"
+  },
+  "events": [
+   {
+    "node": "intake",
+    "seq": 0,
+    "type": "node_started"
+   },
+   {
+    "node": "baseline",
+    "seq": 1,
+    "type": "node_started"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_service",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 4,
+    "node": "baseline",
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_deployments",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_commits",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 9,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 6,
+    "node": "baseline",
+    "seq": 10,
+    "status": "ok",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 11,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 14,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 17,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "count": 439,
+    "node": "baseline",
+    "seq": 18,
+    "type": "evidence_added"
+   },
+   {
+    "node": "plan",
+    "seq": 19,
+    "type": "node_started"
+   },
+   {
+    "node": "gather",
+    "seq": 20,
+    "type": "node_started"
+   },
+   {
+    "node": "retrieve",
+    "seq": 21,
+    "type": "node_started"
+   },
+   {
+    "count": 4,
+    "node": "retrieve",
+    "seq": 22,
+    "type": "evidence_added"
+   },
+   {
+    "node": "hypothesise",
+    "seq": 23,
+    "type": "node_started"
+   },
+   {
+    "node": "test",
+    "seq": 24,
+    "type": "node_started"
+   },
+   {
+    "node": "gate",
+    "seq": 25,
+    "type": "node_started"
+   },
+   {
+    "node": "report",
+    "seq": 26,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "seq": 27,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "rejected": 0,
+    "seq": 28,
+    "status": "conclusive",
+    "type": "report_ready"
+   },
+   {
+    "node": "approve",
+    "seq": 29,
+    "type": "node_started"
+   }
+  ],
+  "finding": {
+   "category": "dependency_503",
+   "confidence": "medium",
+   "confidence_reason": "3 signals agree, across 2 kinds of record.",
+   "culprit": "payments",
+   "evidence_ids": [
+    "met:payments:error_rate:058",
+    "met:checkout:error_rate:058",
+    "log:payments:00031",
+    "log:checkout:00031"
+   ],
+   "reasons": [
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:058",
+      "met:checkout:error_rate:058"
+     ],
+     "text": "payments error rate rose at 13:58; checkout's rose at 13:58. The dependency was not later than checkout."
+    },
+    {
+     "evidence_ids": [
+      "log:payments:00031"
+     ],
+     "text": "payments itself logs the failure: \"upstream provider returned 503 Service Unavailable\"."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00031"
+     ],
+     "text": "checkout errors name payments: \"payments call failed: 503\"."
+    }
+   ],
+   "summary": "payments is failing and checkout is downstream of it."
+  },
+  "hypotheses": [
+   {
+    "category": "dependency_503",
+    "claim": "payments is failing and checkout is downstream of it.",
+    "contradicting_ids": [],
+    "dropped_ids": [],
+    "prediction": "Records cited below agree.",
+    "status": "supported",
+    "supporting_ids": [
+     "met:payments:error_rate:058",
+     "met:checkout:error_rate:058",
+     "log:payments:00031",
+     "log:checkout:00031"
+    ]
+   },
+   {
+    "category": "bad_deploy",
+    "claim": "dep:checkout:v2.15.1 caused the failure",
+    "contradicting_ids": [
+     "dep:checkout:v2.15.1",
+     "met:payments:error_rate:058",
+     "9a2c666"
+    ],
+    "dropped_ids": [],
+    "prediction": "Failure follows this change.",
+    "status": "refuted",
+    "supporting_ids": []
+   }
+  ],
+  "llm": {
+   "calls_used": 0,
+   "degraded_stages": [],
+   "errors": [],
+   "models": []
+  },
+  "mode": "offline",
+  "passages": [
+   {
+    "document_id": "rb-payments-provider-503",
+    "heading": "Mitigation",
+    "id": "chunk:rb-payments-provider-503:1",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.4778,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Escalate to the payments owner, check the provider status page, and enable degraded checkout mode if available. Do not roll back downstream services that did not change.",
+    "title": "Payments: upstream provider outage"
+   },
+   {
+    "document_id": "rb-payments-provider-503",
+    "heading": "Symptoms",
+    "id": "chunk:rb-payments-provider-503:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.3843,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Payments returns 503 Service Unavailable from the upstream provider. Services that call payments, including checkout, show errors that name payments.",
+    "title": "Payments: upstream provider outage"
+   },
+   {
+    "document_id": "rb-checkout-rollback",
+    "heading": "When to roll back",
+    "id": "chunk:rb-checkout-rollback:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.3624,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+    "title": "Checkout: rolling back a bad release"
+   },
+   {
+    "document_id": "pm-2025-08-payments-503",
+    "heading": "What happened",
+    "id": "chunk:pm-2025-08-payments-503:0",
+    "kind": "postmortem",
+    "record_type": "passage",
+    "score": 0.2754,
+    "stale": false,
+    "superseded_by": null,
+    "text": "The upstream provider returned 503 for forty minutes. A checkout deploy that morning was suspected but was unrelated.",
+    "title": "Postmortem: payments provider outage"
+   }
+  ],
+  "report": {
+   "actions": [
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:058",
+      "met:checkout:error_rate:058",
+      "log:payments:00031",
+      "log:checkout:00031"
+     ],
+     "kind": "write",
+     "requires_approval": true,
+     "risk": "Sends a page and may change customer-facing behaviour.",
+     "rollback_path": "Disable degraded mode once the dependency recovers.",
+     "title": "Escalate to the owner of payments and enable degraded checkout if available"
+    }
+   ],
+   "category": "dependency_503",
+   "demoted": false,
+   "facts": [
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.15.1",
+      "9a2c666"
+     ],
+     "text": "Deploy checkout v2.15.1 (code)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:error_rate:058"
+     ],
+     "text": "checkout error_rate leaves its baseline (now 0.01)"
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:058"
+     ],
+     "text": "payments error_rate leaves its baseline (now 0.01)"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00031"
+     ],
+     "text": "First checkout ERROR: payments call failed: 503"
+    },
+    {
+     "evidence_ids": [
+      "alert:misleading_deploy"
+     ],
+     "text": "Alert fired for checkout"
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:058",
+      "met:checkout:error_rate:058"
+     ],
+     "text": "payments error rate rose at 13:58; checkout's rose at 13:58. The dependency was not later than checkout."
+    },
+    {
+     "evidence_ids": [
+      "log:payments:00031"
+     ],
+     "text": "payments itself logs the failure: \"upstream provider returned 503 Service Unavailable\"."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00031"
+     ],
+     "text": "checkout errors name payments: \"payments call failed: 503\"."
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-payments-provider-503:1"
+     ],
+     "text": "Runbook match: Payments: upstream provider outage / Mitigation"
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-payments-provider-503:0"
+     ],
+     "text": "Runbook match: Payments: upstream provider outage / Symptoms"
+    }
+   ],
+   "headline": "payments is failing and checkout is downstream of it.",
+   "interpretation": [
+    {
+     "confidence": "medium",
+     "confidence_reason": "3 signals agree, across 2 kinds of record.",
+     "evidence_ids": [
+      "met:payments:error_rate:058",
+      "met:checkout:error_rate:058",
+      "log:payments:00031",
+      "log:checkout:00031"
+     ],
+     "text": "payments is failing and checkout is downstream of it."
+    }
+   ],
+   "rejections": [],
+   "status": "conclusive",
+   "unknowns": [
+    "Customer impact was not measured; only service telemetry was examined.",
+    "Only the alerting service and its direct dependencies were examined.",
+    "Set aside: dep:checkout:v2.15.1. Deploy v2.15.1 preceded the onset, but payments degraded first or at the same time and its errors originate in payments. The change touched README.md, web/styles/button.css."
+   ]
+  },
+  "ruled_out": [
+   {
+    "candidate": "dep:checkout:v2.15.1",
+    "evidence_ids": [
+     "dep:checkout:v2.15.1",
+     "met:payments:error_rate:058",
+     "9a2c666"
+    ],
+    "reason": "Deploy v2.15.1 preceded the onset, but payments degraded first or at the same time and its errors originate in payments. The change touched README.md, web/styles/button.css."
+   }
+  ],
+  "status": "awaiting_approval",
+  "timeline": [
+   {
+    "evidence_ids": [
+     "dep:checkout:v2.15.1",
+     "9a2c666"
+    ],
+    "kind": "deploy",
+    "service": "checkout",
+    "title": "Deploy checkout v2.15.1 (code)",
+    "ts": "2026-03-10T13:55:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:error_rate:058"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout error_rate leaves its baseline (now 0.01)",
+    "ts": "2026-03-10T13:58:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:payments:error_rate:058"
+    ],
+    "kind": "metric_onset",
+    "service": "payments",
+    "title": "payments error_rate leaves its baseline (now 0.01)",
+    "ts": "2026-03-10T13:58:00Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00031"
+    ],
+    "kind": "first_error",
+    "service": "checkout",
+    "title": "First checkout ERROR: payments call failed: 503",
+    "ts": "2026-03-10T13:58:18Z"
+   },
+   {
+    "evidence_ids": [
+     "alert:misleading_deploy"
+    ],
+    "kind": "alert",
+    "service": "checkout",
+    "title": "Alert fired for checkout",
+    "ts": "2026-03-10T14:00:00Z"
+   }
+  ],
+  "tool_audit": [
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 1,
+    "status": "ok",
+    "tool": "get_service"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 4,
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_deployments"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_commits"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 6,
+    "seq": 9,
+    "status": "ok",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 11,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 14,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics"
+   }
+  ],
+  "tool_calls_used": 16
+ },
+ "number": 7,
+ "series": [
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0032
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0032
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.01
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.145
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.28
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ratio"
+  },
+  {
+   "metric": "latency_p95_ms",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     175.8013
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     174.5853
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     175.4166
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     171.8677
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     173.8742
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     176.997
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     171.4218
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     179.3558
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     175.2283
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     187.441
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     184.4946
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     181.3006
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     176.1881
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     179.8894
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     173.1848
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     185.6629
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     185.6313
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     183.9997
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     181.8154
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     185.7938
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     178.6392
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     184.1541
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     188.8332
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     187.9442
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     172.704
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     181.0246
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     178.7768
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     185.5853
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     183.7035
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     171.6953
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     183.7665
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     173.6653
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     175.1867
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     177.2541
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     177.392
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     177.7346
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     185.8302
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     176.863
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     177.7067
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     176.1656
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     180.3389
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     173.2737
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     180.1691
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     181.1321
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     183.0304
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     173.1114
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     181.9757
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     186.1715
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     177.8989
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     179.3655
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     177.1624
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     181.5376
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     171.2256
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     180.9396
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     188.0535
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     186.4396
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     185.6128
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     180.7234
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     179.6727
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     174.7264
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     176.6623
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ms"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.01
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.55
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.55
+    ]
+   ],
+   "service": "payments",
+   "unit": "ratio"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0023
+    ]
+   ],
+   "service": "inventory",
+   "unit": "ratio"
+  }
+ ],
+ "services": [
+  {
+   "dependencies": [
+    "payments",
+    "inventory"
+   ],
+   "name": "checkout",
+   "owner": "team-checkout"
+  },
+  {
+   "dependencies": [],
+   "name": "payments",
+   "owner": "team-payments"
+  },
+  {
+   "dependencies": [],
+   "name": "inventory",
+   "owner": "team-inventory"
+  },
+  {
+   "dependencies": [
+    "inventory"
+   ],
+   "name": "orders-worker",
+   "owner": "team-orders"
+  }
+ ],
+ "slug": "misleading_deploy",
+ "title": "Misleading deploy that did not cause the failure",
+ "window": {
+  "end": "2026-03-10T14:00:00Z",
+  "start": "2026-03-10T13:00:00Z"
+ }
+}

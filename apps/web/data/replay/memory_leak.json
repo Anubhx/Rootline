@@ -1,0 +1,2061 @@
+{
+ "changes": [
+  {
+   "commit": {
+    "author": "dev",
+    "files": [
+     "checkout/pricing.py"
+    ],
+    "message": "Add in-process cache for pricing rules",
+    "sha": "fd26fc6"
+   },
+   "id": "dep:checkout:v2.13.9",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:14:00Z",
+   "version": "v2.13.9"
+  }
+ ],
+ "evidence": {
+  "alert:memory_leak": {
+   "fired_at": "2026-03-10T14:00:00Z",
+   "id": "alert:memory_leak",
+   "metric": "error_rate",
+   "service": "checkout",
+   "severity": "SEV2",
+   "summary": "Checkout error rate above 3% after a restart",
+   "threshold": 0.03
+  },
+  "chunk:rb-checkout-memory:0": {
+   "document_id": "rb-checkout-memory",
+   "heading": "Symptoms",
+   "id": "chunk:rb-checkout-memory:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.4809,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Memory climbs steadily, garbage collection pauses lengthen, and the container is OOMKilled and restarts.",
+   "title": "Checkout: memory growth and container restarts"
+  },
+  "chunk:rb-checkout-memory:1": {
+   "document_id": "rb-checkout-memory",
+   "heading": "Mitigation",
+   "id": "chunk:rb-checkout-memory:1",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.2681,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Restart to restore service, then roll back the release that introduced the growth. Capture a heap profile before restarting if possible.",
+   "title": "Checkout: memory growth and container restarts"
+  },
+  "chunk:rb-checkout-rollback:0": {
+   "document_id": "rb-checkout-rollback",
+   "heading": "When to roll back",
+   "id": "chunk:rb-checkout-rollback:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.1286,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+   "title": "Checkout: rolling back a bad release"
+  },
+  "dep:checkout:v2.13.9": {
+   "commit_sha": "fd26fc6",
+   "id": "dep:checkout:v2.13.9",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:14:00Z",
+   "version": "v2.13.9"
+  },
+  "fd26fc6": {
+   "author": "dev",
+   "files": [
+    "checkout/pricing.py"
+   ],
+   "message": "Add in-process cache for pricing rules",
+   "service": "checkout",
+   "sha": "fd26fc6",
+   "ts": "2026-03-10T12:54:00Z"
+  },
+  "log:checkout:00042": {
+   "id": "log:checkout:00042",
+   "level": "ERROR",
+   "message": "OOMKilled: container exceeded memory limit 2048Mi, restarting",
+   "service": "checkout",
+   "trace_id": null,
+   "ts": "2026-03-10T13:57:12Z"
+  },
+  "log:checkout:00043": {
+   "id": "log:checkout:00043",
+   "level": "ERROR",
+   "message": "container restarted restart_count=1",
+   "service": "checkout",
+   "trace_id": null,
+   "ts": "2026-03-10T13:57:48Z"
+  },
+  "met:checkout:error_rate:057": {
+   "id": "met:checkout:error_rate:057",
+   "metric": "error_rate",
+   "service": "checkout",
+   "ts": "2026-03-10T13:57:00Z",
+   "value": 0.01
+  },
+  "met:checkout:latency_p95_ms:046": {
+   "id": "met:checkout:latency_p95_ms:046",
+   "metric": "latency_p95_ms",
+   "service": "checkout",
+   "ts": "2026-03-10T13:46:00Z",
+   "value": 249.1667
+  },
+  "met:checkout:memory_mb:019": {
+   "id": "met:checkout:memory_mb:019",
+   "metric": "memory_mb",
+   "service": "checkout",
+   "ts": "2026-03-10T13:19:00Z",
+   "value": 665.5238
+  },
+  "met:checkout:memory_mb:057": {
+   "id": "met:checkout:memory_mb:057",
+   "metric": "memory_mb",
+   "service": "checkout",
+   "ts": "2026-03-10T13:57:00Z",
+   "value": 2048.0
+  }
+ },
+ "incident": {
+  "alert": {
+   "id": "alert:memory_leak",
+   "metric": "error_rate",
+   "threshold": 0.03
+  },
+  "id": "inc:memory_leak",
+  "service": "checkout",
+  "severity": "SEV2",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 3% after a restart"
+ },
+ "investigation": {
+  "blind": false,
+  "decision": {
+   "category": "memory_leak",
+   "confidence": "high",
+   "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+   "culprit": "checkout:memory",
+   "disagreement": null,
+   "source": "rules",
+   "status": "conclusive"
+  },
+  "events": [
+   {
+    "node": "intake",
+    "seq": 0,
+    "type": "node_started"
+   },
+   {
+    "node": "baseline",
+    "seq": 1,
+    "type": "node_started"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_service",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 2,
+    "node": "baseline",
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_deployments",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_commits",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 9,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 11,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 14,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 17,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "count": 431,
+    "node": "baseline",
+    "seq": 18,
+    "type": "evidence_added"
+   },
+   {
+    "node": "plan",
+    "seq": 19,
+    "type": "node_started"
+   },
+   {
+    "node": "gather",
+    "seq": 20,
+    "type": "node_started"
+   },
+   {
+    "node": "retrieve",
+    "seq": 21,
+    "type": "node_started"
+   },
+   {
+    "count": 3,
+    "node": "retrieve",
+    "seq": 22,
+    "type": "evidence_added"
+   },
+   {
+    "node": "hypothesise",
+    "seq": 23,
+    "type": "node_started"
+   },
+   {
+    "node": "test",
+    "seq": 24,
+    "type": "node_started"
+   },
+   {
+    "node": "gate",
+    "seq": 25,
+    "type": "node_started"
+   },
+   {
+    "node": "report",
+    "seq": 26,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "seq": 27,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "rejected": 0,
+    "seq": 28,
+    "status": "conclusive",
+    "type": "report_ready"
+   },
+   {
+    "node": "approve",
+    "seq": 29,
+    "type": "node_started"
+   }
+  ],
+  "finding": {
+   "category": "memory_leak",
+   "confidence": "high",
+   "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+   "culprit": "checkout:memory",
+   "evidence_ids": [
+    "met:checkout:memory_mb:019",
+    "met:checkout:memory_mb:057",
+    "log:checkout:00042",
+    "dep:checkout:v2.13.9",
+    "fd26fc6"
+   ],
+   "reasons": [
+    {
+     "evidence_ids": [
+      "met:checkout:memory_mb:019",
+      "met:checkout:memory_mb:057"
+     ],
+     "text": "checkout memory rose from 513MB to 2048MB without levelling off."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00042"
+     ],
+     "text": "The container was killed or restarted: \"OOMKilled: container exceeded memory limit 2048Mi, restarting\"."
+    },
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.13.9",
+      "fd26fc6"
+     ],
+     "text": "Growth began 5 minutes after deploy v2.13.9 (\"Add in-process cache for pricing rules\"), a likely origin but not proven by timing alone."
+    }
+   ],
+   "summary": "checkout memory grows steadily until the container is killed."
+  },
+  "hypotheses": [
+   {
+    "category": "memory_leak",
+    "claim": "checkout memory grows steadily until the container is killed.",
+    "contradicting_ids": [],
+    "dropped_ids": [],
+    "prediction": "Records cited below agree.",
+    "status": "supported",
+    "supporting_ids": [
+     "met:checkout:memory_mb:019",
+     "met:checkout:memory_mb:057",
+     "log:checkout:00042",
+     "dep:checkout:v2.13.9",
+     "fd26fc6"
+    ]
+   }
+  ],
+  "llm": {
+   "calls_used": 0,
+   "degraded_stages": [],
+   "errors": [],
+   "models": []
+  },
+  "mode": "offline",
+  "passages": [
+   {
+    "document_id": "rb-checkout-memory",
+    "heading": "Symptoms",
+    "id": "chunk:rb-checkout-memory:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.4809,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Memory climbs steadily, garbage collection pauses lengthen, and the container is OOMKilled and restarts.",
+    "title": "Checkout: memory growth and container restarts"
+   },
+   {
+    "document_id": "rb-checkout-memory",
+    "heading": "Mitigation",
+    "id": "chunk:rb-checkout-memory:1",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.2681,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Restart to restore service, then roll back the release that introduced the growth. Capture a heap profile before restarting if possible.",
+    "title": "Checkout: memory growth and container restarts"
+   },
+   {
+    "document_id": "rb-checkout-rollback",
+    "heading": "When to roll back",
+    "id": "chunk:rb-checkout-rollback:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.1286,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+    "title": "Checkout: rolling back a bad release"
+   }
+  ],
+  "report": {
+   "actions": [
+    {
+     "evidence_ids": [
+      "met:checkout:memory_mb:019",
+      "met:checkout:memory_mb:057",
+      "log:checkout:00042",
+      "dep:checkout:v2.13.9",
+      "fd26fc6"
+     ],
+     "kind": "write",
+     "requires_approval": true,
+     "risk": "Restarts drop in-flight requests.",
+     "rollback_path": "Redeploy the previous release.",
+     "title": "Restart checkout and roll back the release that introduced growth"
+    }
+   ],
+   "category": "memory_leak",
+   "demoted": false,
+   "facts": [
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.13.9",
+      "fd26fc6"
+     ],
+     "text": "Deploy checkout v2.13.9 (code)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:memory_mb:019"
+     ],
+     "text": "checkout memory_mb leaves its baseline (now 665.524)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:latency_p95_ms:046"
+     ],
+     "text": "checkout latency_p95_ms leaves its baseline (now 249.167)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:error_rate:057"
+     ],
+     "text": "checkout error_rate leaves its baseline (now 0.01)"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00042"
+     ],
+     "text": "First checkout ERROR: OOMKilled: container exceeded memory limit 2048Mi, restarting"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00042"
+     ],
+     "text": "checkout: OOMKilled: container exceeded memory limit 2048Mi, restarting"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00043"
+     ],
+     "text": "checkout: container restarted restart_count=1"
+    },
+    {
+     "evidence_ids": [
+      "alert:memory_leak"
+     ],
+     "text": "Alert fired for checkout"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:memory_mb:019",
+      "met:checkout:memory_mb:057"
+     ],
+     "text": "checkout memory rose from 513MB to 2048MB without levelling off."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00042"
+     ],
+     "text": "The container was killed or restarted: \"OOMKilled: container exceeded memory limit 2048Mi, restarting\"."
+    },
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.13.9",
+      "fd26fc6"
+     ],
+     "text": "Growth began 5 minutes after deploy v2.13.9 (\"Add in-process cache for pricing rules\"), a likely origin but not proven by timing alone."
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-checkout-memory:0"
+     ],
+     "text": "Runbook match: Checkout: memory growth and container restarts / Symptoms"
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-checkout-memory:1"
+     ],
+     "text": "Runbook match: Checkout: memory growth and container restarts / Mitigation"
+    }
+   ],
+   "headline": "checkout memory grows steadily until the container is killed.",
+   "interpretation": [
+    {
+     "confidence": "high",
+     "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+     "evidence_ids": [
+      "met:checkout:memory_mb:019",
+      "met:checkout:memory_mb:057",
+      "log:checkout:00042",
+      "dep:checkout:v2.13.9",
+      "fd26fc6"
+     ],
+     "text": "checkout memory grows steadily until the container is killed."
+    }
+   ],
+   "rejections": [],
+   "status": "conclusive",
+   "unknowns": [
+    "Customer impact was not measured; only service telemetry was examined.",
+    "Only the alerting service and its direct dependencies were examined."
+   ]
+  },
+  "ruled_out": [],
+  "status": "awaiting_approval",
+  "timeline": [
+   {
+    "evidence_ids": [
+     "dep:checkout:v2.13.9",
+     "fd26fc6"
+    ],
+    "kind": "deploy",
+    "service": "checkout",
+    "title": "Deploy checkout v2.13.9 (code)",
+    "ts": "2026-03-10T13:14:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:memory_mb:019"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout memory_mb leaves its baseline (now 665.524)",
+    "ts": "2026-03-10T13:19:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:latency_p95_ms:046"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout latency_p95_ms leaves its baseline (now 249.167)",
+    "ts": "2026-03-10T13:46:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:error_rate:057"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout error_rate leaves its baseline (now 0.01)",
+    "ts": "2026-03-10T13:57:00Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00042"
+    ],
+    "kind": "first_error",
+    "service": "checkout",
+    "title": "First checkout ERROR: OOMKilled: container exceeded memory limit 2048Mi, restarting",
+    "ts": "2026-03-10T13:57:12Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00042"
+    ],
+    "kind": "restart",
+    "service": "checkout",
+    "title": "checkout: OOMKilled: container exceeded memory limit 2048Mi, restarting",
+    "ts": "2026-03-10T13:57:12Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00043"
+    ],
+    "kind": "restart",
+    "service": "checkout",
+    "title": "checkout: container restarted restart_count=1",
+    "ts": "2026-03-10T13:57:48Z"
+   },
+   {
+    "evidence_ids": [
+     "alert:memory_leak"
+    ],
+    "kind": "alert",
+    "service": "checkout",
+    "title": "Alert fired for checkout",
+    "ts": "2026-03-10T14:00:00Z"
+   }
+  ],
+  "tool_audit": [
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 1,
+    "status": "ok",
+    "tool": "get_service"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 2,
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_deployments"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_commits"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 9,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 11,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 14,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics"
+   }
+  ],
+  "tool_calls_used": 16
+ },
+ "number": 4,
+ "series": [
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.01
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.15
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0402
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.039
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ratio"
+  },
+  {
+   "metric": "latency_p95_ms",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     184.335
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     175.2412
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     171.1054
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     177.5327
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     175.5307
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     178.744
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     172.7503
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     187.3797
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     188.0097
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     174.6335
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     180.1744
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     181.8341
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     175.2752
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     187.6047
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     179.925
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     185.8746
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     179.3651
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     181.8779
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     188.7868
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     173.3167
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     178.6968
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     184.3415
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     173.0306
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     187.2042
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     174.7991
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     173.7451
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     181.0655
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     186.3437
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     175.9484
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     172.0071
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     176.5452
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     180.434
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     181.9479
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     180.8748
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     185.0387
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     178.9555
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     174.526
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     183.0873
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     175.6022
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     174.4457
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     180.0795
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     181.824
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     187.2196
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     186.5784
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     188.8303
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     190.0
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     249.1667
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     308.3333
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     367.5
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     426.6667
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     485.8333
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     545.0
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     604.1667
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     663.3333
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     722.5
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     781.6667
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     840.8333
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     900.0
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     900.0
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     900.0
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     900.0
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ms"
+  },
+  {
+   "metric": "memory_mb",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     513.2107
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     510.1687
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     509.4965
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     516.7143
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     510.6068
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     512.2272
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     508.8719
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     516.2042
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     511.6384
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     514.2404
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     514.3866
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     515.6563
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     516.6559
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     509.5793
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     510.6683
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     520.0
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     556.381
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     592.7619
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     629.1429
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     665.5238
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     701.9048
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     738.2857
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     774.6667
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     811.0476
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     847.4286
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     883.8095
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     920.1905
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     956.5714
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     992.9524
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     1029.3333
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     1065.7143
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     1102.0952
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     1138.4762
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     1174.8571
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     1211.2381
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     1247.619
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     1284.0
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     1320.381
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     1356.7619
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     1393.1429
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     1429.5238
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     1465.9048
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     1502.2857
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     1538.6667
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     1575.0476
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     1611.4286
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     1647.8095
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     1684.1905
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     1720.5714
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     1756.9524
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     1793.3333
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     1829.7143
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     1866.0952
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     1902.4762
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     1938.8571
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     1975.2381
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     2011.619
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     2048.0
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     610.0
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     637.8125
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     665.625
+    ]
+   ],
+   "service": "checkout",
+   "unit": "MB"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0024
+    ]
+   ],
+   "service": "payments",
+   "unit": "ratio"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0016
+    ]
+   ],
+   "service": "inventory",
+   "unit": "ratio"
+  }
+ ],
+ "services": [
+  {
+   "dependencies": [
+    "payments",
+    "inventory"
+   ],
+   "name": "checkout",
+   "owner": "team-checkout"
+  },
+  {
+   "dependencies": [],
+   "name": "payments",
+   "owner": "team-payments"
+  },
+  {
+   "dependencies": [],
+   "name": "inventory",
+   "owner": "team-inventory"
+  },
+  {
+   "dependencies": [
+    "inventory"
+   ],
+   "name": "orders-worker",
+   "owner": "team-orders"
+  }
+ ],
+ "slug": "memory_leak",
+ "title": "Memory leak leading to restarts",
+ "window": {
+  "end": "2026-03-10T14:00:00Z",
+  "start": "2026-03-10T13:00:00Z"
+ }
+}

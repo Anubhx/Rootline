@@ -68,6 +68,23 @@
 
 /* ---- Additions below this line (tokens above are the design source of truth) ---- */
 
+:root {
+  /* Quiet tints for status surfaces. Meaning is always carried by an icon and a word as well. */
+  --critical-subtle: #FEF2F2;
+  --critical-text: #B91C1C;
+  --warning-subtle: #FFFBEB;
+  --success-subtle: #F0FDF4;
+  --overlay: rgb(15 23 42 / 0.32);
+}
+
+@theme inline {
+  --color-critical-subtle: var(--critical-subtle);
+  --color-critical-text: var(--critical-text);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-success-subtle: var(--success-subtle);
+  --color-overlay: var(--overlay);
+}
+
 @layer base {
   /* Keyboard focus is always visible: WCAG 2.2 AA (2.4.7, 2.4.11). */
   :focus-visible {

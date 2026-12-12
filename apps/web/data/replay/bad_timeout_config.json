@@ -1,0 +1,1759 @@
+{
+ "changes": [
+  {
+   "commit": {
+    "author": "sam",
+    "files": [
+     "config/checkout.yaml"
+    ],
+    "message": "Set payments client timeout 5000ms to 200ms",
+    "sha": "bd288dd"
+   },
+   "id": "dep:checkout:cfg-118",
+   "kind": "config",
+   "service": "checkout",
+   "ts": "2026-03-10T13:50:00Z",
+   "version": "cfg-118"
+  }
+ ],
+ "evidence": {
+  "alert:bad_timeout_config": {
+   "fired_at": "2026-03-10T14:00:00Z",
+   "id": "alert:bad_timeout_config",
+   "metric": "error_rate",
+   "service": "checkout",
+   "severity": "SEV1",
+   "summary": "Checkout error rate above 5%",
+   "threshold": 0.05
+  },
+  "bd288dd": {
+   "author": "sam",
+   "files": [
+    "config/checkout.yaml"
+   ],
+   "message": "Set payments client timeout 5000ms to 200ms",
+   "service": "checkout",
+   "sha": "bd288dd",
+   "ts": "2026-03-10T13:30:00Z"
+  },
+  "chunk:pm-2025-11-checkout-null-discount:0": {
+   "document_id": "pm-2025-11-checkout-null-discount",
+   "heading": "What happened",
+   "id": "chunk:pm-2025-11-checkout-null-discount:0",
+   "kind": "postmortem",
+   "record_type": "passage",
+   "score": 0.1315,
+   "stale": false,
+   "superseded_by": null,
+   "text": "A checkout release changed discount handling and a missing value caused a null dereference. Errors started one minute after deploy.",
+   "title": "Postmortem: checkout 500s after a discount refactor"
+  },
+  "chunk:rb-checkout-rollback:0": {
+   "document_id": "rb-checkout-rollback",
+   "heading": "When to roll back",
+   "id": "chunk:rb-checkout-rollback:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.179,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+   "title": "Checkout: rolling back a bad release"
+  },
+  "chunk:rb-client-timeouts:0": {
+   "document_id": "rb-client-timeouts",
+   "heading": "Symptoms",
+   "id": "chunk:rb-client-timeouts:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.4496,
+   "stale": false,
+   "superseded_by": null,
+   "text": "A service logs timed out after a few hundred milliseconds while the dependency it calls is healthy and its error rate has not risen. A recent config change often explains it.",
+   "title": "Client timeouts and retry configuration"
+  },
+  "chunk:rb-client-timeouts:1": {
+   "document_id": "rb-client-timeouts",
+   "heading": "Mitigation",
+   "id": "chunk:rb-client-timeouts:1",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.1535,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Revert the configuration change that lowered the timeout. A client timeout must exceed the dependency's p95 latency.",
+   "title": "Client timeouts and retry configuration"
+  },
+  "dep:checkout:cfg-118": {
+   "commit_sha": "bd288dd",
+   "id": "dep:checkout:cfg-118",
+   "kind": "config",
+   "service": "checkout",
+   "ts": "2026-03-10T13:50:00Z",
+   "version": "cfg-118"
+  },
+  "log:checkout:00027": {
+   "id": "log:checkout:00027",
+   "level": "ERROR",
+   "message": "payments request timed out after 200ms",
+   "service": "checkout",
+   "trace_id": "tr0510",
+   "ts": "2026-03-10T13:51:13.500000Z"
+  },
+  "met:checkout:error_rate:051": {
+   "id": "met:checkout:error_rate:051",
+   "metric": "error_rate",
+   "service": "checkout",
+   "ts": "2026-03-10T13:51:00Z",
+   "value": 0.01
+  },
+  "met:inventory:error_rate:060": {
+   "id": "met:inventory:error_rate:060",
+   "metric": "error_rate",
+   "service": "inventory",
+   "ts": "2026-03-10T14:00:00Z",
+   "value": 0.0024
+  },
+  "met:payments:error_rate:060": {
+   "id": "met:payments:error_rate:060",
+   "metric": "error_rate",
+   "service": "payments",
+   "ts": "2026-03-10T14:00:00Z",
+   "value": 0.0017
+  }
+ },
+ "incident": {
+  "alert": {
+   "id": "alert:bad_timeout_config",
+   "metric": "error_rate",
+   "threshold": 0.05
+  },
+  "id": "inc:bad_timeout_config",
+  "service": "checkout",
+  "severity": "SEV1",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%"
+ },
+ "investigation": {
+  "blind": false,
+  "decision": {
+   "category": "bad_timeout_config",
+   "confidence": "high",
+   "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+   "culprit": "dep:checkout:cfg-118",
+   "disagreement": null,
+   "source": "rules",
+   "status": "conclusive"
+  },
+  "events": [
+   {
+    "node": "intake",
+    "seq": 0,
+    "type": "node_started"
+   },
+   {
+    "node": "baseline",
+    "seq": 1,
+    "type": "node_started"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_service",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 27,
+    "node": "baseline",
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_deployments",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_commits",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 9,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 11,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 14,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 17,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "count": 456,
+    "node": "baseline",
+    "seq": 18,
+    "type": "evidence_added"
+   },
+   {
+    "node": "plan",
+    "seq": 19,
+    "type": "node_started"
+   },
+   {
+    "node": "gather",
+    "seq": 20,
+    "type": "node_started"
+   },
+   {
+    "node": "retrieve",
+    "seq": 21,
+    "type": "node_started"
+   },
+   {
+    "count": 4,
+    "node": "retrieve",
+    "seq": 22,
+    "type": "evidence_added"
+   },
+   {
+    "node": "hypothesise",
+    "seq": 23,
+    "type": "node_started"
+   },
+   {
+    "node": "test",
+    "seq": 24,
+    "type": "node_started"
+   },
+   {
+    "node": "gate",
+    "seq": 25,
+    "type": "node_started"
+   },
+   {
+    "node": "report",
+    "seq": 26,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "seq": 27,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "rejected": 0,
+    "seq": 28,
+    "status": "conclusive",
+    "type": "report_ready"
+   },
+   {
+    "node": "approve",
+    "seq": 29,
+    "type": "node_started"
+   }
+  ],
+  "finding": {
+   "category": "bad_timeout_config",
+   "confidence": "high",
+   "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+   "culprit": "dep:checkout:cfg-118",
+   "evidence_ids": [
+    "log:checkout:00027",
+    "met:payments:error_rate:060",
+    "met:inventory:error_rate:060",
+    "dep:checkout:cfg-118",
+    "bd288dd"
+   ],
+   "reasons": [
+    {
+     "evidence_ids": [
+      "log:checkout:00027"
+     ],
+     "text": "checkout logged a client timeout: \"payments request timed out after 200ms\"."
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060"
+     ],
+     "text": "No dependency shows an error-rate rise, so the callee is not failing."
+    },
+    {
+     "evidence_ids": [
+      "dep:checkout:cfg-118",
+      "bd288dd"
+     ],
+     "text": "A config change (cfg-118) landed 1 minute before the first timeout: \"Set payments client timeout 5000ms to 200ms\"."
+    }
+   ],
+   "summary": "A recent config change made checkout time out on a healthy dependency."
+  },
+  "hypotheses": [
+   {
+    "category": "bad_timeout_config",
+    "claim": "A recent config change made checkout time out on a healthy dependency.",
+    "contradicting_ids": [],
+    "dropped_ids": [],
+    "prediction": "Records cited below agree.",
+    "status": "supported",
+    "supporting_ids": [
+     "log:checkout:00027",
+     "met:payments:error_rate:060",
+     "met:inventory:error_rate:060",
+     "dep:checkout:cfg-118",
+     "bd288dd"
+    ]
+   }
+  ],
+  "llm": {
+   "calls_used": 0,
+   "degraded_stages": [],
+   "errors": [],
+   "models": []
+  },
+  "mode": "offline",
+  "passages": [
+   {
+    "document_id": "rb-client-timeouts",
+    "heading": "Symptoms",
+    "id": "chunk:rb-client-timeouts:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.4496,
+    "stale": false,
+    "superseded_by": null,
+    "text": "A service logs timed out after a few hundred milliseconds while the dependency it calls is healthy and its error rate has not risen. A recent config change often explains it.",
+    "title": "Client timeouts and retry configuration"
+   },
+   {
+    "document_id": "rb-checkout-rollback",
+    "heading": "When to roll back",
+    "id": "chunk:rb-checkout-rollback:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.179,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+    "title": "Checkout: rolling back a bad release"
+   },
+   {
+    "document_id": "rb-client-timeouts",
+    "heading": "Mitigation",
+    "id": "chunk:rb-client-timeouts:1",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.1535,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Revert the configuration change that lowered the timeout. A client timeout must exceed the dependency's p95 latency.",
+    "title": "Client timeouts and retry configuration"
+   },
+   {
+    "document_id": "pm-2025-11-checkout-null-discount",
+    "heading": "What happened",
+    "id": "chunk:pm-2025-11-checkout-null-discount:0",
+    "kind": "postmortem",
+    "record_type": "passage",
+    "score": 0.1315,
+    "stale": false,
+    "superseded_by": null,
+    "text": "A checkout release changed discount handling and a missing value caused a null dereference. Errors started one minute after deploy.",
+    "title": "Postmortem: checkout 500s after a discount refactor"
+   }
+  ],
+  "report": {
+   "actions": [
+    {
+     "evidence_ids": [
+      "log:checkout:00027",
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060",
+      "dep:checkout:cfg-118",
+      "bd288dd"
+     ],
+     "kind": "write",
+     "requires_approval": true,
+     "risk": "Restores the previous timeout; any other settings in the change revert too.",
+     "rollback_path": "Re-apply the config change with a corrected timeout.",
+     "title": "Revert config change cfg-118 on checkout"
+    }
+   ],
+   "category": "bad_timeout_config",
+   "demoted": false,
+   "facts": [
+    {
+     "evidence_ids": [
+      "dep:checkout:cfg-118",
+      "bd288dd"
+     ],
+     "text": "Deploy checkout cfg-118 (config)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:error_rate:051"
+     ],
+     "text": "checkout error_rate leaves its baseline (now 0.01)"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00027"
+     ],
+     "text": "First checkout ERROR: payments request timed out after 200ms"
+    },
+    {
+     "evidence_ids": [
+      "alert:bad_timeout_config"
+     ],
+     "text": "Alert fired for checkout"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00027"
+     ],
+     "text": "checkout logged a client timeout: \"payments request timed out after 200ms\"."
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060"
+     ],
+     "text": "No dependency shows an error-rate rise, so the callee is not failing."
+    },
+    {
+     "evidence_ids": [
+      "dep:checkout:cfg-118",
+      "bd288dd"
+     ],
+     "text": "A config change (cfg-118) landed 1 minute before the first timeout: \"Set payments client timeout 5000ms to 200ms\"."
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-client-timeouts:0"
+     ],
+     "text": "Runbook match: Client timeouts and retry configuration / Symptoms"
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-checkout-rollback:0"
+     ],
+     "text": "Runbook match: Checkout: rolling back a bad release / When to roll back"
+    }
+   ],
+   "headline": "A recent config change made checkout time out on a healthy dependency.",
+   "interpretation": [
+    {
+     "confidence": "high",
+     "confidence_reason": "3 independent signals across 4 kinds of record agree.",
+     "evidence_ids": [
+      "log:checkout:00027",
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060",
+      "dep:checkout:cfg-118",
+      "bd288dd"
+     ],
+     "text": "A recent config change made checkout time out on a healthy dependency."
+    }
+   ],
+   "rejections": [],
+   "status": "conclusive",
+   "unknowns": [
+    "Customer impact was not measured; only service telemetry was examined.",
+    "Only the alerting service and its direct dependencies were examined."
+   ]
+  },
+  "ruled_out": [],
+  "status": "awaiting_approval",
+  "timeline": [
+   {
+    "evidence_ids": [
+     "dep:checkout:cfg-118",
+     "bd288dd"
+    ],
+    "kind": "deploy",
+    "service": "checkout",
+    "title": "Deploy checkout cfg-118 (config)",
+    "ts": "2026-03-10T13:50:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:error_rate:051"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout error_rate leaves its baseline (now 0.01)",
+    "ts": "2026-03-10T13:51:00Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00027"
+    ],
+    "kind": "first_error",
+    "service": "checkout",
+    "title": "First checkout ERROR: payments request timed out after 200ms",
+    "ts": "2026-03-10T13:51:13.500000Z"
+   },
+   {
+    "evidence_ids": [
+     "alert:bad_timeout_config"
+    ],
+    "kind": "alert",
+    "service": "checkout",
+    "title": "Alert fired for checkout",
+    "ts": "2026-03-10T14:00:00Z"
+   }
+  ],
+  "tool_audit": [
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 1,
+    "status": "ok",
+    "tool": "get_service"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 27,
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_deployments"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_commits"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 9,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 11,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 14,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics"
+   }
+  ],
+  "tool_calls_used": 16
+ },
+ "number": 6,
+ "series": [
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0032
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0032
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0032
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0048
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0033
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.01
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.18
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.35
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.35
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ratio"
+  },
+  {
+   "metric": "latency_p95_ms",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     182.7015
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     179.8793
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     173.2065
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     178.7202
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     177.4043
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     176.6859
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     185.4734
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     182.7181
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     181.1097
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     183.9616
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     182.9578
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     172.4498
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     185.8372
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     181.1657
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     178.9752
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     187.62
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     185.2329
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     171.2311
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     186.4211
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     176.6733
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     185.4831
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     181.1121
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     188.6312
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     173.0919
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     173.0316
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     178.8269
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     172.9567
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     183.3265
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     178.7171
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     173.2302
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     183.0382
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     184.9773
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     187.9036
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     174.1368
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     182.2642
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     187.8888
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     179.6468
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     173.6205
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     179.5078
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     179.1065
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     188.8052
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     187.1832
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     176.4875
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     185.1762
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     180.5818
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     176.2472
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     175.3117
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     180.7645
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     187.7131
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     183.9837
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     182.4113
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     184.8176
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     173.3795
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     188.6326
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     177.3785
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     175.9913
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     183.455
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     186.4612
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     182.9262
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     177.35
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     181.2076
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ms"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0017
+    ]
+   ],
+   "service": "payments",
+   "unit": "ratio"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0024
+    ]
+   ],
+   "service": "inventory",
+   "unit": "ratio"
+  }
+ ],
+ "services": [
+  {
+   "dependencies": [
+    "payments",
+    "inventory"
+   ],
+   "name": "checkout",
+   "owner": "team-checkout"
+  },
+  {
+   "dependencies": [],
+   "name": "payments",
+   "owner": "team-payments"
+  },
+  {
+   "dependencies": [],
+   "name": "inventory",
+   "owner": "team-inventory"
+  },
+  {
+   "dependencies": [
+    "inventory"
+   ],
+   "name": "orders-worker",
+   "owner": "team-orders"
+  }
+ ],
+ "slug": "bad_timeout_config",
+ "title": "Bad timeout configuration",
+ "window": {
+  "end": "2026-03-10T14:00:00Z",
+  "start": "2026-03-10T13:00:00Z"
+ }
+}

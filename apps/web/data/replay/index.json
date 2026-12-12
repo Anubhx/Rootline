@@ -1,0 +1,114 @@
+[
+ {
+  "number": 1,
+  "result": {
+   "category": "bad_deploy",
+   "confidence": "high",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV1",
+  "slug": "bad_deploy",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%",
+  "title": "Bad checkout deploy with a null-handling bug"
+ },
+ {
+  "number": 2,
+  "result": {
+   "category": "db_pool_exhaustion",
+   "confidence": "medium",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV2",
+  "slug": "db_pool_exhaustion",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout p95 latency above 2s",
+  "title": "Database connection pool exhaustion"
+ },
+ {
+  "number": 3,
+  "result": {
+   "category": "dependency_503",
+   "confidence": "medium",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV1",
+  "slug": "dependency_503",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%",
+  "title": "Payment dependency returning 503"
+ },
+ {
+  "number": 4,
+  "result": {
+   "category": "memory_leak",
+   "confidence": "high",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV2",
+  "slug": "memory_leak",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 3% after a restart",
+  "title": "Memory leak leading to restarts"
+ },
+ {
+  "number": 5,
+  "result": {
+   "category": "queue_backlog",
+   "confidence": "medium",
+   "status": "conclusive"
+  },
+  "service": "orders-worker",
+  "severity": "SEV2",
+  "slug": "queue_backlog",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Order queue depth above 1000",
+  "title": "Queue backlog under a traffic surge"
+ },
+ {
+  "number": 6,
+  "result": {
+   "category": "bad_timeout_config",
+   "confidence": "high",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV1",
+  "slug": "bad_timeout_config",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%",
+  "title": "Bad timeout configuration"
+ },
+ {
+  "number": 7,
+  "result": {
+   "category": "dependency_503",
+   "confidence": "medium",
+   "status": "conclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV1",
+  "slug": "misleading_deploy",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%",
+  "title": "Misleading deploy that did not cause the failure"
+ },
+ {
+  "number": 8,
+  "result": {
+   "category": "insufficient_evidence",
+   "confidence": "low",
+   "status": "inconclusive"
+  },
+  "service": "checkout",
+  "severity": "SEV2",
+  "slug": "missing_telemetry",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Synthetic checkout probe failing",
+  "title": "Missing telemetry: the correct answer is inconclusive"
+ }
+]

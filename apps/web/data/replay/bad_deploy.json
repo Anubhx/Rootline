@@ -1,0 +1,1775 @@
+{
+ "changes": [
+  {
+   "commit": {
+    "author": "priya",
+    "files": [
+     "checkout/discounts.py",
+     "checkout/tests/test_discounts.py"
+    ],
+    "message": "Refactor discount handling",
+    "sha": "e52d888"
+   },
+   "id": "dep:checkout:v2.14.0",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:52:00Z",
+   "version": "v2.14.0"
+  }
+ ],
+ "evidence": {
+  "alert:bad_deploy": {
+   "fired_at": "2026-03-10T14:00:00Z",
+   "id": "alert:bad_deploy",
+   "metric": "error_rate",
+   "service": "checkout",
+   "severity": "SEV1",
+   "summary": "Checkout error rate above 5%",
+   "threshold": 0.05
+  },
+  "chunk:pm-2025-11-checkout-null-discount:0": {
+   "document_id": "pm-2025-11-checkout-null-discount",
+   "heading": "What happened",
+   "id": "chunk:pm-2025-11-checkout-null-discount:0",
+   "kind": "postmortem",
+   "record_type": "passage",
+   "score": 0.1897,
+   "stale": false,
+   "superseded_by": null,
+   "text": "A checkout release changed discount handling and a missing value caused a null dereference. Errors started one minute after deploy.",
+   "title": "Postmortem: checkout 500s after a discount refactor"
+  },
+  "chunk:rb-checkout-rollback:0": {
+   "document_id": "rb-checkout-rollback",
+   "heading": "When to roll back",
+   "id": "chunk:rb-checkout-rollback:0",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.2017,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+   "title": "Checkout: rolling back a bad release"
+  },
+  "chunk:rb-checkout-rollback:2": {
+   "document_id": "rb-checkout-rollback",
+   "heading": "Verify recovery",
+   "id": "chunk:rb-checkout-rollback:2",
+   "kind": "runbook",
+   "record_type": "passage",
+   "score": 0.1617,
+   "stale": false,
+   "superseded_by": null,
+   "text": "Error rate returns to baseline within three minutes of the rollback finishing. If it does not, the release was not the cause; stop and reopen the investigation.",
+   "title": "Checkout: rolling back a bad release"
+  },
+  "dep:checkout:v2.14.0": {
+   "commit_sha": "e52d888",
+   "id": "dep:checkout:v2.14.0",
+   "kind": "code",
+   "service": "checkout",
+   "ts": "2026-03-10T13:52:00Z",
+   "version": "v2.14.0"
+  },
+  "e52d888": {
+   "author": "priya",
+   "files": [
+    "checkout/discounts.py",
+    "checkout/tests/test_discounts.py"
+   ],
+   "message": "Refactor discount handling",
+   "service": "checkout",
+   "sha": "e52d888",
+   "ts": "2026-03-10T13:32:00Z"
+  },
+  "log:checkout:00028": {
+   "id": "log:checkout:00028",
+   "level": "ERROR",
+   "message": "TypeError: 'NoneType' object has no attribute 'percent' in apply_discount (discounts.py:88)",
+   "service": "checkout",
+   "trace_id": "tr0530",
+   "ts": "2026-03-10T13:53:13.500000Z"
+  },
+  "met:checkout:error_rate:053": {
+   "id": "met:checkout:error_rate:053",
+   "metric": "error_rate",
+   "service": "checkout",
+   "ts": "2026-03-10T13:53:00Z",
+   "value": 0.01
+  },
+  "met:checkout:latency_p95_ms:055": {
+   "id": "met:checkout:latency_p95_ms:055",
+   "metric": "latency_p95_ms",
+   "service": "checkout",
+   "ts": "2026-03-10T13:55:00Z",
+   "value": 236.6667
+  },
+  "met:inventory:error_rate:060": {
+   "id": "met:inventory:error_rate:060",
+   "metric": "error_rate",
+   "service": "inventory",
+   "ts": "2026-03-10T14:00:00Z",
+   "value": 0.0022
+  },
+  "met:payments:error_rate:060": {
+   "id": "met:payments:error_rate:060",
+   "metric": "error_rate",
+   "service": "payments",
+   "ts": "2026-03-10T14:00:00Z",
+   "value": 0.0019
+  }
+ },
+ "incident": {
+  "alert": {
+   "id": "alert:bad_deploy",
+   "metric": "error_rate",
+   "threshold": 0.05
+  },
+  "id": "inc:bad_deploy",
+  "service": "checkout",
+  "severity": "SEV1",
+  "started_at": "2026-03-10T14:00:00Z",
+  "summary": "Checkout error rate above 5%"
+ },
+ "investigation": {
+  "blind": false,
+  "decision": {
+   "category": "bad_deploy",
+   "confidence": "high",
+   "confidence_reason": "4 independent signals across 4 kinds of record agree.",
+   "culprit": "dep:checkout:v2.14.0",
+   "disagreement": null,
+   "source": "rules",
+   "status": "conclusive"
+  },
+  "events": [
+   {
+    "node": "intake",
+    "seq": 0,
+    "type": "node_started"
+   },
+   {
+    "node": "baseline",
+    "seq": 1,
+    "type": "node_started"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_service",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 21,
+    "node": "baseline",
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_deployments",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 1,
+    "node": "baseline",
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_commits",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 9,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 11,
+    "status": "empty",
+    "tool": "get_logs",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 61,
+    "node": "baseline",
+    "seq": 14,
+    "status": "ok",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "n_records": 0,
+    "node": "baseline",
+    "seq": 17,
+    "status": "empty",
+    "tool": "get_metrics",
+    "type": "tool_finished"
+   },
+   {
+    "count": 450,
+    "node": "baseline",
+    "seq": 18,
+    "type": "evidence_added"
+   },
+   {
+    "node": "plan",
+    "seq": 19,
+    "type": "node_started"
+   },
+   {
+    "node": "gather",
+    "seq": 20,
+    "type": "node_started"
+   },
+   {
+    "node": "retrieve",
+    "seq": 21,
+    "type": "node_started"
+   },
+   {
+    "count": 3,
+    "node": "retrieve",
+    "seq": 22,
+    "type": "evidence_added"
+   },
+   {
+    "node": "hypothesise",
+    "seq": 23,
+    "type": "node_started"
+   },
+   {
+    "node": "test",
+    "seq": 24,
+    "type": "node_started"
+   },
+   {
+    "node": "gate",
+    "seq": 25,
+    "type": "node_started"
+   },
+   {
+    "node": "report",
+    "seq": 26,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "seq": 27,
+    "type": "node_started"
+   },
+   {
+    "node": "verify",
+    "rejected": 0,
+    "seq": 28,
+    "status": "conclusive",
+    "type": "report_ready"
+   },
+   {
+    "node": "approve",
+    "seq": 29,
+    "type": "node_started"
+   }
+  ],
+  "finding": {
+   "category": "bad_deploy",
+   "confidence": "high",
+   "confidence_reason": "4 independent signals across 4 kinds of record agree.",
+   "culprit": "dep:checkout:v2.14.0",
+   "evidence_ids": [
+    "dep:checkout:v2.14.0",
+    "met:checkout:error_rate:053",
+    "log:checkout:00028",
+    "met:payments:error_rate:060",
+    "met:inventory:error_rate:060",
+    "e52d888"
+   ],
+   "reasons": [
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.14.0",
+      "met:checkout:error_rate:053"
+     ],
+     "text": "checkout errors began 60s after deploy v2.14.0."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00028"
+     ],
+     "text": "The first error originates in checkout: \"TypeError: 'NoneType' object has no attribute 'percent' in apply_discount (discounts.py:88)\"."
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060"
+     ],
+     "text": "No dependency shows an earlier or concurrent error rise, so the failure is local."
+    },
+    {
+     "evidence_ids": [
+      "e52d888"
+     ],
+     "text": "The deployed commit \"Refactor discount handling\" touches checkout/discounts.py, checkout/tests/test_discounts.py."
+    }
+   ],
+   "summary": "Deploy v2.14.0 on checkout is the most likely cause."
+  },
+  "hypotheses": [
+   {
+    "category": "bad_deploy",
+    "claim": "Deploy v2.14.0 on checkout is the most likely cause.",
+    "contradicting_ids": [],
+    "dropped_ids": [],
+    "prediction": "Records cited below agree.",
+    "status": "supported",
+    "supporting_ids": [
+     "dep:checkout:v2.14.0",
+     "met:checkout:error_rate:053",
+     "log:checkout:00028",
+     "met:payments:error_rate:060",
+     "met:inventory:error_rate:060",
+     "e52d888"
+    ]
+   }
+  ],
+  "llm": {
+   "calls_used": 0,
+   "degraded_stages": [],
+   "errors": [],
+   "models": []
+  },
+  "mode": "offline",
+  "passages": [
+   {
+    "document_id": "rb-checkout-rollback",
+    "heading": "When to roll back",
+    "id": "chunk:rb-checkout-rollback:0",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.2017,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Roll back a checkout deploy when errors begin within ten minutes of the release and the failing requests originate in checkout code. Confirm that no dependency degraded first.",
+    "title": "Checkout: rolling back a bad release"
+   },
+   {
+    "document_id": "pm-2025-11-checkout-null-discount",
+    "heading": "What happened",
+    "id": "chunk:pm-2025-11-checkout-null-discount:0",
+    "kind": "postmortem",
+    "record_type": "passage",
+    "score": 0.1897,
+    "stale": false,
+    "superseded_by": null,
+    "text": "A checkout release changed discount handling and a missing value caused a null dereference. Errors started one minute after deploy.",
+    "title": "Postmortem: checkout 500s after a discount refactor"
+   },
+   {
+    "document_id": "rb-checkout-rollback",
+    "heading": "Verify recovery",
+    "id": "chunk:rb-checkout-rollback:2",
+    "kind": "runbook",
+    "record_type": "passage",
+    "score": 0.1617,
+    "stale": false,
+    "superseded_by": null,
+    "text": "Error rate returns to baseline within three minutes of the rollback finishing. If it does not, the release was not the cause; stop and reopen the investigation.",
+    "title": "Checkout: rolling back a bad release"
+   }
+  ],
+  "report": {
+   "actions": [
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.14.0",
+      "met:checkout:error_rate:053",
+      "log:checkout:00028",
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060",
+      "e52d888"
+     ],
+     "kind": "write",
+     "requires_approval": true,
+     "risk": "Brief capacity dip while pods restart; discount changes in that release are removed.",
+     "rollback_path": "Redeploy v2.14.0 once the fix is merged.",
+     "title": "Roll back checkout to the version before v2.14.0"
+    }
+   ],
+   "category": "bad_deploy",
+   "demoted": false,
+   "facts": [
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.14.0",
+      "e52d888"
+     ],
+     "text": "Deploy checkout v2.14.0 (code)"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:error_rate:053"
+     ],
+     "text": "checkout error_rate leaves its baseline (now 0.01)"
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00028"
+     ],
+     "text": "First checkout ERROR: TypeError: 'NoneType' object has no attribute 'percent' in apply_discount (discounts.py:88"
+    },
+    {
+     "evidence_ids": [
+      "met:checkout:latency_p95_ms:055"
+     ],
+     "text": "checkout latency_p95_ms leaves its baseline (now 236.667)"
+    },
+    {
+     "evidence_ids": [
+      "alert:bad_deploy"
+     ],
+     "text": "Alert fired for checkout"
+    },
+    {
+     "evidence_ids": [
+      "dep:checkout:v2.14.0",
+      "met:checkout:error_rate:053"
+     ],
+     "text": "checkout errors began 60s after deploy v2.14.0."
+    },
+    {
+     "evidence_ids": [
+      "log:checkout:00028"
+     ],
+     "text": "The first error originates in checkout: \"TypeError: 'NoneType' object has no attribute 'percent' in apply_discount (discounts.py:88)\"."
+    },
+    {
+     "evidence_ids": [
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060"
+     ],
+     "text": "No dependency shows an earlier or concurrent error rise, so the failure is local."
+    },
+    {
+     "evidence_ids": [
+      "e52d888"
+     ],
+     "text": "The deployed commit \"Refactor discount handling\" touches checkout/discounts.py, checkout/tests/test_discounts.py."
+    },
+    {
+     "evidence_ids": [
+      "chunk:rb-checkout-rollback:0"
+     ],
+     "text": "Runbook match: Checkout: rolling back a bad release / When to roll back"
+    },
+    {
+     "evidence_ids": [
+      "chunk:pm-2025-11-checkout-null-discount:0"
+     ],
+     "text": "Runbook match: Postmortem: checkout 500s after a discount refactor / What happened"
+    }
+   ],
+   "headline": "Deploy v2.14.0 on checkout is the most likely cause.",
+   "interpretation": [
+    {
+     "confidence": "high",
+     "confidence_reason": "4 independent signals across 4 kinds of record agree.",
+     "evidence_ids": [
+      "dep:checkout:v2.14.0",
+      "met:checkout:error_rate:053",
+      "log:checkout:00028",
+      "met:payments:error_rate:060",
+      "met:inventory:error_rate:060",
+      "e52d888"
+     ],
+     "text": "Deploy v2.14.0 on checkout is the most likely cause."
+    }
+   ],
+   "rejections": [],
+   "status": "conclusive",
+   "unknowns": [
+    "Customer impact was not measured; only service telemetry was examined.",
+    "Only the alerting service and its direct dependencies were examined."
+   ]
+  },
+  "ruled_out": [],
+  "status": "awaiting_approval",
+  "timeline": [
+   {
+    "evidence_ids": [
+     "dep:checkout:v2.14.0",
+     "e52d888"
+    ],
+    "kind": "deploy",
+    "service": "checkout",
+    "title": "Deploy checkout v2.14.0 (code)",
+    "ts": "2026-03-10T13:52:00Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:error_rate:053"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout error_rate leaves its baseline (now 0.01)",
+    "ts": "2026-03-10T13:53:00Z"
+   },
+   {
+    "evidence_ids": [
+     "log:checkout:00028"
+    ],
+    "kind": "first_error",
+    "service": "checkout",
+    "title": "First checkout ERROR: TypeError: 'NoneType' object has no attribute 'percent' in apply_discount (discounts.py:88",
+    "ts": "2026-03-10T13:53:13.500000Z"
+   },
+   {
+    "evidence_ids": [
+     "met:checkout:latency_p95_ms:055"
+    ],
+    "kind": "metric_onset",
+    "service": "checkout",
+    "title": "checkout latency_p95_ms leaves its baseline (now 236.667)",
+    "ts": "2026-03-10T13:55:00Z"
+   },
+   {
+    "evidence_ids": [
+     "alert:bad_deploy"
+    ],
+    "kind": "alert",
+    "service": "checkout",
+    "title": "Alert fired for checkout",
+    "ts": "2026-03-10T14:00:00Z"
+   }
+  ],
+  "tool_audit": [
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 1,
+    "status": "ok",
+    "tool": "get_service"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 2,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 3,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 21,
+    "seq": 4,
+    "status": "ok",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 5,
+    "status": "ok",
+    "tool": "get_deployments"
+   },
+   {
+    "error": null,
+    "n_records": 1,
+    "seq": 6,
+    "status": "ok",
+    "tool": "get_commits"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 7,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 8,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 9,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 10,
+    "status": "empty",
+    "tool": "get_logs"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 11,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 12,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 61,
+    "seq": 13,
+    "status": "ok",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 14,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 15,
+    "status": "empty",
+    "tool": "get_metrics"
+   },
+   {
+    "error": null,
+    "n_records": 0,
+    "seq": 16,
+    "status": "empty",
+    "tool": "get_metrics"
+   }
+  ],
+  "tool_calls_used": 16
+ },
+ "number": 1,
+ "series": [
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.004
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0039
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0042
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0043
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0044
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0037
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0041
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0045
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0034
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.0046
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0038
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0036
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0047
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0035
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.01
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0667
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.1233
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.18
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.18
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.18
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.18
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.18
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ratio"
+  },
+  {
+   "metric": "latency_p95_ms",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     186.5032
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     186.6229
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     176.8375
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     175.2645
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     185.1249
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     173.3884
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     182.2013
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     171.933
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     176.592
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     188.9582
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     181.1471
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     171.2938
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     188.1419
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     182.0689
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     183.6112
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     180.4976
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     172.2153
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     180.7986
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     171.1875
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     185.6503
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     183.914
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     180.0961
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     172.6535
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     182.1801
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     178.8442
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     186.096
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     188.1841
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     178.2221
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     183.8226
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     187.48
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     186.5015
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     179.1762
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     183.1299
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     174.7856
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     185.2895
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     187.1557
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     178.4903
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     188.9554
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     172.3203
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     172.4394
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     176.7913
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     174.6956
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     181.6103
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     175.416
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     179.3379
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     182.1545
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     176.1963
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     178.7652
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     183.1795
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     181.4185
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     178.7553
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     175.4055
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     184.7186
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     190.0
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     213.3333
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     236.6667
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     260.0
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     260.0
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     260.0
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     260.0
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     260.0
+    ]
+   ],
+   "service": "checkout",
+   "unit": "ms"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0019
+    ]
+   ],
+   "service": "payments",
+   "unit": "ratio"
+  },
+  {
+   "metric": "error_rate",
+   "points": [
+    [
+     "2026-03-10T13:00:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:01:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:02:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:03:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:04:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:05:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:06:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:07:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:08:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:09:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:10:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:11:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:12:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:13:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:14:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:15:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:16:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:17:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:18:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:19:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:20:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:21:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:22:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:23:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:24:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:25:00Z",
+     0.0023
+    ],
+    [
+     "2026-03-10T13:26:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:27:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:28:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:29:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:30:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:31:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:32:00Z",
+     0.0024
+    ],
+    [
+     "2026-03-10T13:33:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:34:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:35:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:36:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:37:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:38:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:39:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:40:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:41:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:42:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:43:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:44:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:45:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:46:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:47:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:48:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:49:00Z",
+     0.0016
+    ],
+    [
+     "2026-03-10T13:50:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:51:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:52:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:53:00Z",
+     0.0019
+    ],
+    [
+     "2026-03-10T13:54:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T13:55:00Z",
+     0.002
+    ],
+    [
+     "2026-03-10T13:56:00Z",
+     0.0022
+    ],
+    [
+     "2026-03-10T13:57:00Z",
+     0.0018
+    ],
+    [
+     "2026-03-10T13:58:00Z",
+     0.0017
+    ],
+    [
+     "2026-03-10T13:59:00Z",
+     0.0021
+    ],
+    [
+     "2026-03-10T14:00:00Z",
+     0.0022
+    ]
+   ],
+   "service": "inventory",
+   "unit": "ratio"
+  }
+ ],
+ "services": [
+  {
+   "dependencies": [
+    "payments",
+    "inventory"
+   ],
+   "name": "checkout",
+   "owner": "team-checkout"
+  },
+  {
+   "dependencies": [],
+   "name": "payments",
+   "owner": "team-payments"
+  },
+  {
+   "dependencies": [],
+   "name": "inventory",
+   "owner": "team-inventory"
+  },
+  {
+   "dependencies": [
+    "inventory"
+   ],
+   "name": "orders-worker",
+   "owner": "team-orders"
+  }
+ ],
+ "slug": "bad_deploy",
+ "title": "Bad checkout deploy with a null-handling bug",
+ "window": {
+  "end": "2026-03-10T14:00:00Z",
+  "start": "2026-03-10T13:00:00Z"
+ }
+}

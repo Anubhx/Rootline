@@ -6,6 +6,8 @@
 
 ![A 36-second tour: open an incident, run the investigation, open a citation, approve a fix, see an inconclusive result](docs/assets/demo.gif)
 
+**Live demo:** [rootline-byanubhav.vercel.app](https://rootline-byanubhav.vercel.app). It replays recorded runs on synthetic data, so no sign-in is needed. Try the bad deploy, the misleading deploy and the missing-telemetry incidents.
+
 **Technical report:** [`docs/report/report.pdf`](docs/report/report.pdf), 30 pages covering the design, how each rule is enforced, the evidence, and what is still missing.
 
 <sub>The tour above is recorded from the real app by a script ([`record-demo.mjs`](apps/web/scripts/record-demo.mjs) and [`compose.py`](scripts/demo/compose.py)). A sharper [MP4](docs/assets/demo.mp4) is alongside it.</sub>
@@ -45,7 +47,7 @@ npx vercel            # preview
 npx vercel --prod     # production
 ```
 
-Set the project's root directory to `apps/web` if you deploy from the dashboard. This repository uses SHA-256 Git object names, which some Git integrations cannot clone yet; deploying with the CLI uploads the files directly and avoids that.
+Set the project's root directory to `apps/web` if you deploy from the dashboard. Only the web app is deployed: it serves recorded runs, so the API and database are not needed. A multi-service setup (web plus the FastAPI service, joined by a Vercel service binding to `API_URL`) was tried locally with `vercel dev` and worked, but was left out on purpose: the API has header-based roles rather than real authentication, and there is no hosted database for it. This repository uses SHA-256 Git object names, which some Git integrations cannot clone yet; deploying with the CLI uploads the files directly and avoids that.
 
 ### Run the whole stack
 

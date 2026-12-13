@@ -23,3 +23,7 @@ next-env.d.ts
 .vscode/
 coverage/
 docs/report/report.html
+
+# Vercel local state
+.vercel
+apps/api/build/

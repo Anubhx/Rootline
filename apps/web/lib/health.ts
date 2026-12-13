@@ -61,7 +61,8 @@ export async function fetchHealth(
 ): Promise<HealthView> {
   try {
     // 503 carries a valid body that says which check failed, so status is not inspected.
-    const res = await fetcher(`${baseUrl}/health/ready`, {
+    const base = baseUrl.endsWith("/") ? baseUrl : `${baseUrl}/`;
+    const res = await fetcher(new URL("health/ready", base).toString(), {
       cache: "no-store",
       signal: AbortSignal.timeout(timeoutMs),
     });

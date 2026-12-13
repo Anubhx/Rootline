@@ -85,4 +85,22 @@ describe("fetchHealth", () => {
       expect.objectContaining({ cache: "no-store" }),
     );
   });
+
+  it("accepts a base URL with or without a trailing slash", async () => {
+    // A Vercel service binding supplies the base URL; its exact shape is not ours to assume.
+    for (const base of ["http://api", "http://api/"]) {
+      const fetcher = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify(ready({ database: { state: "ok", detail: "r" } }))),
+      );
+      await fetchHealth(base, fetcher);
+      expect(fetcher.mock.calls[0][0]).toBe("http://api/health/ready");
+    }
+  });
+
+  it("reports an unusable base URL as unreachable, not as healthy", async () => {
+    const fetcher = vi.fn();
+    const view = await fetchHealth("not a url", fetcher);
+    expect(view).toEqual({ kind: "error", reason: "API unreachable" });
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });

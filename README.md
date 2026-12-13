@@ -6,6 +6,8 @@
 
 ![A 36-second tour: open an incident, run the investigation, open a citation, approve a fix, see an inconclusive result](docs/assets/demo.gif)
 
+**Technical report:** [`docs/report/report.pdf`](docs/report/report.pdf), 30 pages covering the design, how each rule is enforced, the evidence, and what is still missing.
+
 <sub>The tour above is recorded from the real app by a script ([`record-demo.mjs`](apps/web/scripts/record-demo.mjs) and [`compose.py`](scripts/demo/compose.py)). A sharper [MP4](docs/assets/demo.mp4) is alongside it.</sub>
 
 ## The idea
@@ -135,6 +137,7 @@ infra/db        Postgres init
 scripts         the local gate and the demo recorder
 docs/decisions  one plain-English note per phase: what was chosen and why
 docs/eval       measured results
+docs/report     the technical report (PDF) and the script that builds it
 docs/reference  the original brief and design tokens
 ```
 

@@ -26,7 +26,7 @@ components/          shell, charts, evidence (citations and drawer), investigati
 data/replay/         recorded runs; data/eval.json is the evaluation result
 lib/                 types, formatting, derivations from a recorded run
 proxy.ts             turns an unknown incident into a real 404
-scripts/             check-no-hex.mjs, record-demo.mjs (records the README tour)
+scripts/             check-no-hex.mjs, record-demo.mjs (captures screens for the README tour)
 e2e/                 Playwright specs
 ```
 

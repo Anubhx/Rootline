@@ -1,96 +1,93 @@
-// Records the demo path as a storyboard of screenshots plus click positions.
-// scripts/demo/compose.py turns that into the README GIF with zoom-in-on-click.
+// Captures the demo path as high-resolution screenshots, plus where each click and
+// zoom lands. scripts/demo/video (Remotion) turns them into the README GIF and 4K MP4.
 //
-//   BASE=http://127.0.0.1:3140 OUT=/path/to/frames node scripts/record-demo.mjs
+//   BASE=http://127.0.0.1:3160 node scripts/record-demo.mjs
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const BASE = process.env.BASE ?? "http://127.0.0.1:3140";
-const OUT = process.env.OUT ?? "demo-frames";
+const BASE = process.env.BASE ?? "http://127.0.0.1:3160";
+const VIDEO = join(import.meta.dirname, "../../../scripts/demo/video");
+const SHOTS = join(VIDEO, "public/shots");
 const W = 1280;
 const H = 800;
-mkdirSync(OUT, { recursive: true });
+mkdirSync(SHOTS, { recursive: true });
 
 const browser = await chromium.launch({ channel: "chrome" });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, reducedMotion: "no-preference" });
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 4, reducedMotion: "no-preference" });
 const page = await ctx.newPage();
-const steps = [];
-let n = 0;
+const shots = {};
 
-const shot = async (label) => {
-  const file = `${String(n).padStart(2, "0")}-${label}.png`;
-  await page.screenshot({ path: join(OUT, file) });
-  return file;
-};
-
-async function center(loc) {
-  await loc.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(250);
+const rect = async (loc) => {
   const b = await loc.boundingBox();
-  return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), w: Math.round(b.width), h: Math.round(b.height) };
-}
-
-/** A click step: frame before, click, frame after. */
-async function click(loc, caption, { settle = 500, hold = 1.0 } = {}) {
-  const pt = await center(loc);
-  const before = await shot("before");
-  await loc.click();
-  await page.waitForTimeout(settle);
-  const after = await shot("after");
-  steps.push({ kind: "click", before, after, click: pt, caption, hold });
-  n++;
-}
-
-/** A still: just show what is on screen. */
-async function still(caption, hold = 1.6) {
-  const f = await shot("still");
-  steps.push({ kind: "still", before: f, after: f, click: null, caption, hold });
-  n++;
+  return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) };
+};
+const reveal = async (loc, block = "nearest") => {
+  await loc.evaluate((el, block) => el.scrollIntoView({ block }), block);
+  await page.waitForTimeout(250);
+};
+/** Saves the screen; each entry of `marks` is a locator whose box is recorded. */
+async function shot(name, marks = {}) {
+  await page.waitForTimeout(350);
+  const boxes = {};
+  for (const [key, loc] of Object.entries(marks)) boxes[key] = await rect(loc);
+  await page.screenshot({ path: join(SHOTS, `${name}.png`) });
+  shots[name] = boxes;
 }
 
 await page.goto(BASE + "/");
 await page.evaluate(() => localStorage.setItem("rootline-role", "responder"));
 await page.reload();
-await page.waitForTimeout(600);
-await still("Eight synthetic incidents. Every conclusion traces back to a record.", 2.4);
+const open = page.getByRole("link", { name: "the bad deploy", exact: true });
+await shot("home", { open });
 
-await click(page.getByRole("link", { name: "Open scenario 1" }), "Open an incident: the hour before the alert, on one time axis");
-await page.waitForTimeout(500);
-await still("Deploys and the alert are marked, so cause and effect line up by eye", 2.0);
+await open.click();
+const run = page.getByRole("link", { name: "Run investigation" });
+await run.waitFor();
+await shot("incident", { run });
 
-await click(page.getByRole("link", { name: "Run investigation" }), "Run the investigation", { settle: 1500, hold: 0.2 });
-await page.waitForTimeout(1600);
-await still("Code finds the onsets. A model, when enabled, only interprets.", 1.2);
-await page.getByRole("button", { name: "Replay" }).waitFor({ timeout: 15000 });
-await page.waitForTimeout(700);
-await still("Cause, confidence, and the reason for that confidence", 2.4);
+await run.click();
+await page.waitForTimeout(1200);
+await shot("running");
+await page.getByRole("button", { name: /skip to result/i }).click();
+await page.getByRole("button", { name: "Replay" }).waitFor();
+const cite = page.getByRole("button", { name: /^Open evidence 1 / }).first();
+await shot("verdict", { verdict: page.getByRole("heading", { name: "Bad deploy" }), confidence: page.getByText(/High confidence/).first(), cite });
 
-await click(page.getByRole("button", { name: /^Open evidence 1 / }).first(), "Every claim is numbered. One click opens the raw record", { settle: 700, hold: 2.2 });
+const timeline = page.getByRole("list", { name: "What happened, in order" });
+await reveal(timeline, "center");
+await shot("timeline", { timeline });
+
+await reveal(cite, "center");
+await shot("cite", { cite });
+await cite.click();
+const drawer = page.getByRole("dialog");
+await drawer.waitFor();
+await shot("drawer", { drawer });
 await page.keyboard.press("Escape");
-await page.waitForTimeout(400);
+await drawer.waitFor({ state: "hidden" });
 
-const switchBtn = page.getByRole("button", { name: "Switch to approver" });
-await switchBtn.scrollIntoViewIfNeeded();
-await page.waitForTimeout(300);
-await still("Changing a system waits for a human. A responder cannot approve", 1.8);
-await click(switchBtn, "Switch to the approver role (a demo aid, not authentication)");
-await click(page.getByRole("button", { name: /^Approve/ }), "Approving needs a written reason", { settle: 500, hold: 0.4 });
-await page.getByLabel("Reason").fill("Errors began a minute after the deploy; rollback is the runbook step.");
-await page.waitForTimeout(300);
-await still("The decision, the role and the reason go on the audit trail", 1.8);
-await click(page.getByRole("button", { name: "Approve and run" }), "Approved. The demo runs it in a simulator, so nothing real changes", { settle: 700, hold: 2.2 });
+await page.getByRole("combobox", { name: "Demo role" }).click();
+await page.getByRole("option", { name: /^Approver/ }).click();
+const approve = page.getByRole("button", { name: /^Approve/ });
+await reveal(approve, "center");
+await shot("approve", { approve });
+await approve.click();
+await page.getByLabel("Reason").fill("Errors began a minute after the deploy.");
+const confirm = page.getByRole("button", { name: "Approve and run" });
+await reveal(confirm, "center");
+await shot("reason", { reason: page.getByLabel("Reason"), confirm });
+await confirm.click();
+const done = page.getByRole("status").filter({ hasText: /Approved by approver at/ });
+await done.waitFor();
+await reveal(done, "center");
+await shot("approved", { done });
 
 await page.goto(BASE + "/incidents/missing_telemetry/investigate");
 await page.getByRole("button", { name: /skip to result/i }).click();
 await page.getByRole("button", { name: "Replay" }).waitFor();
-await page.waitForTimeout(600);
-await still("When telemetry is missing, the right answer is inconclusive, not a guess", 2.8);
+await shot("inconclusive", { verdict: page.getByRole("heading", { name: "Inconclusive", exact: true }) });
 
-await page.goto(BASE + "/evaluation");
-await page.waitForTimeout(700);
-await still("Measured by code against known causes, with held-out scenarios and the caveats", 2.6);
-
-writeFileSync(join(OUT, "storyboard.json"), JSON.stringify({ width: W, height: H, steps }, null, 1));
+writeFileSync(join(VIDEO, "src/shots.json"), JSON.stringify(shots, null, 1));
 await browser.close();
-console.log(`recorded ${steps.length} steps to ${OUT}`);
+console.log(`captured ${Object.keys(shots).length} screens`);

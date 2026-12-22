@@ -45,3 +45,7 @@ Three tests cover it with a fake clock (so none waits), including a control prov
 - All scenarios are synthetic and written by the same author as the rules.
 - The Gemini path has never run against a real model, so none of the numbers say anything about model behaviour.
 - The Vercel deployment itself has not been done from this machine: it needs the owner to sign in to Vercel. The build is the same one the browser tests exercise.
+
+## Later change: the tour is rendered with Remotion
+
+`compose.py` is gone. `record-demo.mjs` now captures 4K screenshots, and `scripts/demo/video` animates them into a 4K MP4 and a smaller GIF for the README. The GIF is rendered without grain and at 1120px because a 4K GIF is far too large for GitHub to show. Remotion is a dependency of that folder only, so neither the app nor CI installs it. It is free for individuals and very small companies; larger companies need a licence.

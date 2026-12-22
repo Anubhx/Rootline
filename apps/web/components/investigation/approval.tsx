@@ -152,6 +152,7 @@ export function ActionCard({
               onChange={(e) => setReason(e.target.value)}
               placeholder="Why is this the right call?"
               rows={3}
+              maxLength={1000}
               aria-describedby="reason-help"
             />
             <p id="reason-help" className="text-xs text-muted-foreground">

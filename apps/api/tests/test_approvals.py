@@ -122,3 +122,10 @@ def test_audit_detail_is_json_and_holds_no_secrets(ap) -> None:
     (aid,) = ap.create("apt-1", [{**ACTION, "title": "Use api_key=sk_live_ABCDEF123456 to roll back"}])
     blob = json.dumps(ap.audit("apt-1"), default=str)
     assert "ABCDEF123456" not in blob
+
+
+def test_a_secret_at_the_end_of_a_reason_is_redacted_and_still_audited(ap) -> None:
+    (aid,) = ap.create("apt-1", [ACTION])
+    ap.decide(aid, "approved", actor="sam", role="approver", reason="Rotate it, password=hunter2")
+    decided = [e for e in ap.audit("apt-1") if e["event_type"] == "approval_decided"]
+    assert decided[0]["detail"]["reason"] == "Rotate it, password=[REDACTED]"

@@ -1,6 +1,7 @@
 import pytest
 
-from app.redact import redact
+from app.agent.prompts import build_prompt
+from app.redact import redact, redact_value
 
 
 @pytest.mark.parametrize(
@@ -25,3 +26,32 @@ def test_ordinary_text_is_untouched() -> None:
 def test_redaction_is_idempotent() -> None:
     once = redact("token=abc123456789")
     assert redact(once) == once
+
+
+@pytest.mark.parametrize(
+    "raw,secret",
+    [
+        ("GEMINI_API_KEY=abc123def456", "abc123def456"),
+        ('config {"password": "correct horse"} loaded', "correct horse"),
+        ("using AIza" + "B" * 35, "B" * 35),
+        ("cloned with ghp_" + "c" * 36, "c" * 36),
+        ("cookie " + ".".join(["eyJ" + "a" * 17, "eyJ" + "b" * 12, "c" * 12]), "c" * 12),
+        ("-----BEGIN PRIVATE KEY-----\nMIIabc\n-----END PRIVATE KEY-----", "MIIabc"),
+    ],
+)
+def test_more_secret_shapes_are_removed(raw: str, secret: str) -> None:
+    assert secret not in redact(raw)
+
+
+def test_structured_values_are_redacted_without_breaking_their_shape() -> None:
+    value = {"reason": "password=abc", "list": ["token: xyz"], "api_key": "plainvalue", "tokens_used": 3}
+    assert redact_value(value) == {
+        "reason": "password=[REDACTED]",
+        "list": ["token: [REDACTED]"],
+        "api_key": "[REDACTED]",
+        "tokens_used": 3,
+    }
+
+
+def test_secrets_never_reach_a_model() -> None:
+    assert "hunter2" not in build_prompt("summarise", {"commit": "set password=hunter2"})

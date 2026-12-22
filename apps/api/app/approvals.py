@@ -16,7 +16,7 @@ from typing import Any, Protocol
 import psycopg
 from psycopg.rows import dict_row
 
-from app.redact import redact
+from app.redact import redact, redact_value
 
 ROLES = ("viewer", "responder", "approver")
 
@@ -56,10 +56,6 @@ class SimulatedAdapter:
         return {"simulated": True, "performed": proposal["title"], "note": "No real system was changed."}
 
 
-def _clean(value: Any) -> Any:
-    return json.loads(redact(json.dumps(value)))
-
-
 class PgApprovals:
     def __init__(self, conn: psycopg.Connection, adapter: Adapter) -> None:
         self.conn = conn
@@ -69,7 +65,7 @@ class PgApprovals:
     def log(self, run_id: str | None, actor: str, event_type: str, detail: dict[str, Any]) -> None:
         self.conn.execute(
             "INSERT INTO audit_events (investigation_id, actor, event_type, detail) VALUES (%s,%s,%s,%s)",
-            (run_id, actor, event_type, json.dumps(_clean(detail))),
+            (run_id, actor, event_type, json.dumps(redact_value(detail))),
         )
 
     def audit(self, run_id: str) -> list[dict[str, Any]]:
@@ -92,7 +88,7 @@ class PgApprovals:
             row = self.conn.execute(
                 "INSERT INTO approvals (id, investigation_id, proposal) VALUES (%s,%s,%s)"
                 " ON CONFLICT (id) DO NOTHING RETURNING id",
-                (aid, run_id, json.dumps(_clean(action))),
+                (aid, run_id, json.dumps(redact_value(action))),
             ).fetchone()
             if row:
                 self.log(run_id, "investigator", "action_proposed", {"approval_id": aid, "title": action["title"]})
@@ -118,20 +114,22 @@ class PgApprovals:
             raise ValueError("decision must be 'approved' or 'rejected'")
         if not reason.strip():
             raise ValueError("a reason is required")
-        row = self.conn.execute(
-            "UPDATE approvals SET decision=%s, actor=%s, role=%s, reason=%s, decided_at=now()"
-            " WHERE id=%s AND decision='pending' RETURNING investigation_id",
-            (decision, actor, role, redact(reason.strip()), approval_id),
-        ).fetchone()
-        if not row:
-            self.get(approval_id)  # raises ApprovalNotFound if it does not exist
-            raise AlreadyDecided(approval_id)
-        self.log(
-            row[0],
-            actor,
-            "approval_decided",
-            {"approval_id": approval_id, "decision": decision, "role": role, "reason": reason.strip()},
-        )
+        # One transaction: a decision must never be stored without its audit record.
+        with self.conn.transaction():
+            row = self.conn.execute(
+                "UPDATE approvals SET decision=%s, actor=%s, role=%s, reason=%s, decided_at=now()"
+                " WHERE id=%s AND decision='pending' RETURNING investigation_id",
+                (decision, actor, role, redact(reason.strip()), approval_id),
+            ).fetchone()
+            if not row:
+                self.get(approval_id)  # raises ApprovalNotFound if it does not exist
+                raise AlreadyDecided(approval_id)
+            self.log(
+                row[0],
+                actor,
+                "approval_decided",
+                {"approval_id": approval_id, "decision": decision, "role": role, "reason": reason.strip()},
+            )
         return self.get(approval_id)
 
     def execute(self, approval_id: str) -> dict[str, Any]:

@@ -4,13 +4,13 @@
 
 [![ci](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml/badge.svg)](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml)
 
-![A 36-second tour: open an incident, run the investigation, open a citation, approve a fix, see an inconclusive result](docs/assets/demo.gif)
+![A 37-second tour: the incident queue, an investigation, a citation opened, an approved rollback and an inconclusive result](docs/assets/demo.gif)
 
 **Live demo:** [rootline-byanubhav.vercel.app](https://rootline-byanubhav.vercel.app). It replays recorded runs on synthetic data, so no sign-in is needed. Try the bad deploy, the misleading deploy and the missing-telemetry incidents.
 
 **Technical report:** [`docs/report/report.pdf`](docs/report/report.pdf), 30 pages covering the design, how each rule is enforced, the evidence, and what is still missing.
 
-<sub>The tour above is recorded from the real app by a script ([`record-demo.mjs`](apps/web/scripts/record-demo.mjs) and [`compose.py`](scripts/demo/compose.py)). A sharper [MP4](docs/assets/demo.mp4) is alongside it.</sub>
+<sub>[Watch it in 4K](docs/assets/demo-4k.mp4). The screens are captured from the real app by [`record-demo.mjs`](apps/web/scripts/record-demo.mjs) and animated with [Remotion](scripts/demo/video).</sub>
 
 ## The idea
 
@@ -160,6 +160,6 @@ Start with the decision notes: [001 foundation](docs/decisions/001-phase-0-found
 ```bash
 cd apps/web && npm run build && cp -R .next/static .next/standalone/.next/static
 PORT=3140 HOSTNAME=127.0.0.1 node .next/standalone/server.js &
-BASE=http://127.0.0.1:3140 OUT=/tmp/frames node scripts/record-demo.mjs
-python ../../scripts/demo/compose.py /tmp/frames ../../docs/assets --width 800 --fps 10 --hold-scale 0.7
+BASE=http://127.0.0.1:3140 node scripts/record-demo.mjs      # 4K screenshots
+cd ../../scripts/demo/video && npm install && npm run render  # demo-4k.mp4 and demo.gif, needs ffmpeg
 ```

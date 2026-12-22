@@ -49,3 +49,15 @@ def test_readiness_does_not_leak_connection_details() -> None:
         "/health/ready"
     )
     assert "secret" not in res.text
+
+
+def test_a_foreign_host_name_is_refused() -> None:
+    client = make_client(DbStatus(reachable=True, pgvector=True))
+    assert client.get("/health", headers={"host": "attacker.example"}).status_code == 400
+    assert client.get("/health", headers={"host": "localhost:8100"}).status_code == 200
+
+
+def test_an_oversized_approval_reason_is_refused_before_the_database() -> None:
+    client = make_client(DbStatus(reachable=True, pgvector=True))
+    res = client.post("/api/approvals/a/decision", json={"decision": "approved", "reason": "x" * 1001})
+    assert res.status_code == 422

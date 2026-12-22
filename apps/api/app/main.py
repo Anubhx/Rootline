@@ -8,8 +8,9 @@ from typing import Literal
 import psycopg
 from fastapi import FastAPI, Header, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app import approvals as ap_mod
 from app import service
@@ -20,8 +21,8 @@ State = Literal["ok", "failing", "unknown"]
 
 
 class DecisionIn(BaseModel):
-    decision: str
-    reason: str
+    decision: str = Field(max_length=20)
+    reason: str = Field(max_length=1000)
 
 
 class Liveness(BaseModel):
@@ -71,6 +72,11 @@ def build_readiness(db: DbStatus) -> Readiness:
 def create_app(db_check: Callable[[], DbStatus] = check_database) -> FastAPI:
     app = FastAPI(title="Rootline API", version="0.0.1")
     settings = get_settings()
+    # Refusing unknown Host names stops a web page from reaching a local API by DNS rebinding.
+    app.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=[h.strip() for h in settings.allowed_hosts.split(",") if h.strip()],
+    )
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[o.strip() for o in settings.cors_origins.split(",") if o.strip()],

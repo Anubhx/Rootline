@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from app.redact import redact_value
+
 OPEN = "<untrusted_data>"
 CLOSE = "</untrusted_data>"
 
@@ -25,7 +27,7 @@ Rules:
 
 def _safe_json(data: dict[str, Any]) -> str:
     # ensure_ascii escapes non-ASCII; the replace stops any "<" from forming a closing tag.
-    return json.dumps(data, sort_keys=True, ensure_ascii=True, indent=1).replace("<", "\\u003c")
+    return json.dumps(redact_value(data), sort_keys=True, ensure_ascii=True, indent=1).replace("<", "\\u003c")
 
 
 def build_prompt(task: str, data: dict[str, Any]) -> str:

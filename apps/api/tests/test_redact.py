@@ -35,7 +35,7 @@ def test_redaction_is_idempotent() -> None:
         ('config {"password": "correct horse"} loaded', "correct horse"),
         ("using AIza" + "B" * 35, "B" * 35),
         ("cloned with ghp_" + "c" * 36, "c" * 36),
-        ("cookie eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl", "c2lnbmF0dXJl"),
+        ("cookie " + ".".join(["eyJ" + "a" * 17, "eyJ" + "b" * 12, "c" * 12]), "c" * 12),
         ("-----BEGIN PRIVATE KEY-----\nMIIabc\n-----END PRIVATE KEY-----", "MIIabc"),
     ],
 )

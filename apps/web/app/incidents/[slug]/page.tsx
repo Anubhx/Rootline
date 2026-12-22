@@ -10,7 +10,8 @@ import { ServiceMap } from "@/components/workspace/service-map";
 import { StartButton } from "@/components/workspace/start-button";
 import { orderedSeries } from "@/lib/derive";
 import { getFixture, SLUGS } from "@/lib/data";
-import { dateTime } from "@/lib/format";
+import { dateTime, metricLabel, metricValue } from "@/lib/format";
+import { lastChangeBefore, offsetLabel, peakOfAlertMetric } from "@/lib/triage";
 
 export function generateStaticParams() {
   return SLUGS.map((slug) => ({ slug }));
@@ -25,6 +26,26 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
   const f = await getFixture((await params).slug);
   if (!f) notFound();
   const { incident } = f;
+  const peak = peakOfAlertMetric(f);
+  const change = lastChangeBefore(f.changes, incident.started_at);
+  const { metric, threshold } = incident.alert;
+  const facts = [
+    {
+      term: `Peak ${metricLabel(metric).toLowerCase()}`,
+      value: peak === null ? "No data" : metricValue(metric, peak),
+      note: `Alerts above ${metricValue(metric, threshold)}`,
+    },
+    {
+      term: "Last change before alert",
+      value: change ? `${change.service} ${change.version}` : "None in window",
+      note: change ? offsetLabel(incident.started_at, change.ts) : "Nothing was deployed in the hour",
+    },
+    {
+      term: "Owner",
+      value: f.services.find((s) => s.name === incident.service)?.owner ?? "Unknown",
+      note: incident.alert.id,
+    },
+  ];
 
   return (
     <PageContainer wide>
@@ -36,7 +57,6 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
         kicker={
           <>
             <SeverityBadge severity={incident.severity} />
-            <span>#{f.number}</span>
             <span>{incident.service}</span>
             <span>{dateTime(incident.started_at)}</span>
           </>
@@ -46,8 +66,18 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
         actions={<StartButton slug={f.slug} />}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="min-w-0 space-y-4">
+      <dl className="mb-6 grid gap-x-8 gap-y-4 border-y py-4 sm:grid-cols-3">
+        {facts.map((x) => (
+          <div key={x.term} className="min-w-0">
+            <dt className="text-xs text-muted-foreground">{x.term}</dt>
+            <dd className="mt-1 text-base font-semibold tabular-nums text-foreground-strong">{x.value}</dd>
+            <dd className="break-all text-xs text-muted-foreground">{x.note}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="min-w-0 space-y-6">
           <section aria-labelledby="signals" className="rounded-lg border bg-card">
             <div className="border-b px-4 py-3">
               <SectionLabel>
@@ -92,23 +122,6 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
             </div>
           </section>
 
-          <section aria-labelledby="alert" className="rounded-lg border bg-card p-4">
-            <SectionLabel>
-              <span id="alert">Alert</span>
-            </SectionLabel>
-            <dl className="mt-3 grid grid-cols-[6rem_1fr] gap-y-2 text-[13px]">
-              <dt className="text-muted-foreground">Rule</dt>
-              <dd className="font-mono text-xs text-foreground-strong">
-                {incident.alert.metric} &gt; {incident.alert.threshold}
-              </dd>
-              <dt className="text-muted-foreground">Service</dt>
-              <dd className="font-mono text-xs text-foreground-strong">{incident.service}</dd>
-              <dt className="text-muted-foreground">Owner</dt>
-              <dd className="text-foreground-strong">{f.services.find((s) => s.name === incident.service)?.owner ?? "Unknown"}</dd>
-              <dt className="text-muted-foreground">Alert ID</dt>
-              <dd className="break-all font-mono text-xs text-foreground-strong">{incident.alert.id}</dd>
-            </dl>
-          </section>
         </aside>
       </div>
     </PageContainer>

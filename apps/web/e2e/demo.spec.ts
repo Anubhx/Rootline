@@ -17,8 +17,8 @@ async function finishRun(page: Page) {
 
 test("home lists all eight incidents and says it is a replay", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("traces back to a record");
-  await expect(page.getByText("Replay demo · synthetic data")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Incidents");
+  await expect(page.getByRole("contentinfo")).toContainText("Replay demo");
   await expect(page.getByText("8 of 8")).toBeVisible();
 });
 
@@ -32,7 +32,7 @@ test("filters narrow the list and can be cleared", async ({ page }) => {
 
 test("scenario 1: run, open a citation, and see the evidence record", async ({ page }, info) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Open scenario 1" }).click();
+  await page.getByRole("link", { name: "the bad deploy", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Bad checkout deploy");
   await page.getByRole("link", { name: "Run investigation" }).click();
   await finishRun(page);
@@ -68,6 +68,20 @@ test("a write action waits for an approver, and a reason is required", async ({ 
 
   await expect(page.getByRole("status").filter({ hasText: /Approved by approver at/ })).toBeVisible();
   await expect(page.getByText(/nothing in a real system was changed/i)).toBeVisible();
+});
+
+test("the finding can be copied for a handover, and the timeline is in time order", async ({ page, context }, info) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/incidents/bad_deploy/investigate");
+  await finishRun(page);
+  await page.getByRole("button", { name: "Copy summary" }).click();
+  await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  expect(text).toContain("Result: Bad deploy");
+  if (isMobile(info.project.name)) await page.getByRole("button", { name: "Report", exact: true }).click();
+  const times = page.getByRole("list", { name: "What happened, in order" }).getByRole("listitem");
+  await expect(times.first()).toContainText("8 min before");
+  await expect(times.last()).toContainText("at alert");
 });
 
 test("scenario 7: the deploy is set aside and the dependency is named", async ({ page }, info) => {

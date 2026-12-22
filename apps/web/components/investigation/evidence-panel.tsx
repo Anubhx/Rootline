@@ -1,18 +1,8 @@
-import { Bell, Bug, CircleCheck, CircleSlash, CircleX, EyeOff, Rocket, RotateCcw, TrendingUp, Unplug, type LucideIcon } from "lucide-react";
-import { Citations, EvidenceChip } from "@/components/evidence/chip";
+import { CircleCheck, CircleSlash, CircleX, EyeOff, type LucideIcon } from "lucide-react";
+import { EvidenceChip } from "@/components/evidence/chip";
 import { SectionLabel } from "@/components/page";
-import { clock } from "@/lib/format";
-import type { Fixture, TimelineEvent, ToolCall } from "@/lib/types";
+import type { Fixture, ToolCall } from "@/lib/types";
 import { cn } from "@/lib/utils";
-
-const KIND: Record<TimelineEvent["kind"], { label: string; Icon: LucideIcon }> = {
-  deploy: { label: "Deploy", Icon: Rocket },
-  metric_onset: { label: "Metric shift", Icon: TrendingUp },
-  first_error: { label: "First error", Icon: Bug },
-  restart: { label: "Restart", Icon: RotateCcw },
-  telemetry_gap: { label: "Telemetry gap", Icon: Unplug },
-  alert: { label: "Alert", Icon: Bell },
-};
 
 const TOOL: Record<ToolCall["status"], { word: string; hint: string; Icon: LucideIcon; cls: string }> = {
   ok: { word: "OK", hint: "Records returned", Icon: CircleCheck, cls: "text-success-text" },
@@ -27,32 +17,6 @@ export function EvidencePanel({ f }: { f: Fixture }) {
 
   return (
     <div className="space-y-6">
-      <section aria-label="Timeline">
-        <SectionLabel>Timeline</SectionLabel>
-        <p className="mt-0.5 text-xs text-muted-foreground">Ordered by code, in UTC.</p>
-        <ol className="mt-3">
-          {inv.timeline.map((e, k) => {
-            const { label, Icon } = KIND[e.kind];
-            const last = k === inv.timeline.length - 1;
-            return (
-              <li key={k} className="relative flex gap-3 pb-4 last:pb-0">
-                {!last && <span className="absolute left-[11px] top-6 h-[calc(100%-1.25rem)] w-px bg-border" aria-hidden="true" />}
-                <span className={cn("z-10 flex size-6 shrink-0 items-center justify-center rounded-full border bg-card", e.kind === "alert" && "border-destructive text-destructive")}>
-                  <Icon className="size-3.5" aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="font-mono text-xs tabular-nums text-muted-foreground">
-                    {clock(e.ts)} · {label}
-                  </p>
-                  <p className="text-[13px] leading-snug text-foreground-strong">{e.title}</p>
-                  <Citations ids={e.evidence_ids} className="mt-1" />
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-
       <section aria-label="Runbooks and past incidents">
         <SectionLabel>Runbooks and past incidents</SectionLabel>
         <p className="mt-0.5 text-xs text-muted-foreground">Retrieved text is treated as data, never as instructions.</p>

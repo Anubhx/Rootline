@@ -29,5 +29,5 @@ export function PageHeader({
 }
 
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <h2 className={cn("text-xs font-medium uppercase tracking-wider text-muted-foreground", className)}>{children}</h2>;
+  return <h2 className={cn("text-sm font-semibold text-foreground-strong", className)}>{children}</h2>;
 }

@@ -112,7 +112,6 @@ export default function EvaluationPage() {
   return (
     <PageContainer>
       <PageHeader
-        kicker={<span>Measured by code, not by a model</span>}
         title="How well does it work?"
         description="Every scenario has a known cause that the investigation never sees. Code compares its answer to that truth. Nothing is judged by a model, and no model was called."
       />

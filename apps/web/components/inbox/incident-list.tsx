@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, SearchX } from "lucide-react";
+import { SearchX } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ResultBadge, SeverityBadge } from "@/components/badges";
@@ -21,7 +21,19 @@ const RESULT_ITEMS = [
   { value: "inconclusive", label: "Inconclusive" },
 ];
 
-export function IncidentList({ entries }: { entries: IndexEntry[] }) {
+export type QueueEntry = IndexEntry & { lastChange: { label: string; when: string } | null };
+
+function LastChange({ change }: { change: QueueEntry["lastChange"] }) {
+  if (!change) return <span className="text-muted-foreground">No change in window</span>;
+  return (
+    <>
+      <span className="font-mono text-xs text-foreground-strong">{change.label}</span>
+      <span className="block text-xs text-muted-foreground">{change.when}</span>
+    </>
+  );
+}
+
+export function IncidentList({ entries }: { entries: QueueEntry[] }) {
   const [sev, setSev] = useState("all");
   const [result, setResult] = useState("all");
   const [q, setQ] = useState("");
@@ -105,37 +117,37 @@ export function IncidentList({ entries }: { entries: IndexEntry[] }) {
           <div className="hidden overflow-hidden rounded-lg border bg-card md:block">
             <table className="w-full border-collapse text-[13px]">
               <thead>
-                <tr className="h-9 border-b bg-muted/60 text-left text-xs font-medium text-muted-foreground">
+                <tr className="h-9 border-b text-left text-xs text-muted-foreground">
                   <th scope="col" className="w-24 pl-4 font-medium">Severity</th>
                   <th scope="col" className="font-medium">Incident</th>
-                  <th scope="col" className="w-32 font-medium">Service</th>
-                  <th scope="col" className="w-28 font-medium">Alert (UTC)</th>
+                  <th scope="col" className="w-52 font-medium">Last change before alert</th>
                   <th scope="col" className="w-60 pr-4 font-medium">Replay result</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((e) => (
-                  <tr key={e.slug} className="group relative h-[52px] border-b last:border-0 hover:bg-muted/50">
-                    <td className="pl-4">
+                  <tr key={e.slug} className="group relative border-b align-top last:border-0 hover:bg-muted/50">
+                    <td className="py-3 pl-4">
                       <SeverityBadge severity={e.severity} />
                     </td>
-                    <td className="max-w-0 pr-4">
+                    <td className="py-3 pr-4">
                       <Link
                         href={`/incidents/${e.slug}`}
-                        className="block truncate font-medium text-foreground-strong outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                        className="block text-sm font-medium text-foreground-strong outline-none after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-ring"
                       >
-                        <span className="mr-2 font-mono text-xs font-normal text-muted-foreground">#{e.number}</span>
                         {e.title}
                       </Link>
-                      <span className="block truncate text-xs text-muted-foreground">{e.summary}</span>
-                    </td>
-                    <td className="font-mono text-xs text-foreground">{e.service}</td>
-                    <td className="font-mono text-xs tabular-nums text-foreground">{clock(e.started_at, false)}</td>
-                    <td className="pr-4">
-                      <span className="flex items-center justify-between gap-2">
-                        <ResultBadge status={e.result.status} category={e.result.category} />
-                        <ArrowUpRight className="size-4 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                      <span className="mt-0.5 block text-xs text-muted-foreground">{e.summary}</span>
+                      <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
+                        {e.service} · {clock(e.started_at, false)} UTC
                       </span>
+                    </td>
+                    <td className="py-3 pr-4">
+                      <LastChange change={e.lastChange} />
+                    </td>
+                    <td className="py-3 pr-4">
+                      <ResultBadge status={e.result.status} category={e.result.category} />
+                      <span className="mt-0.5 block pl-[22px] text-xs text-muted-foreground">{e.result.confidence} confidence</span>
                     </td>
                   </tr>
                 ))}
@@ -159,6 +171,9 @@ export function IncidentList({ entries }: { entries: IndexEntry[] }) {
                   </span>
                   <span className="mt-2 block text-[15px] font-medium leading-snug text-foreground-strong">{e.title}</span>
                   <span className="mt-0.5 block text-[13px] text-muted-foreground">{e.summary}</span>
+                  <span className="mt-2 block text-xs text-muted-foreground">
+                    {e.lastChange ? `Last change ${e.lastChange.label}, ${e.lastChange.when}` : "No change in window"}
+                  </span>
                   <span className="mt-2.5 block border-t pt-2.5">
                     <ResultBadge status={e.result.status} category={e.result.category} />
                   </span>

@@ -22,10 +22,6 @@ export function MobileNav() {
           <SheetDescription>Evidence-first incident investigation</SheetDescription>
         </SheetHeader>
         <Nav onNavigate={() => setOpen(false)} className="p-3" />
-        <p className="mt-auto border-t p-4 text-xs leading-relaxed text-muted-foreground">
-          <strong className="font-medium text-foreground-strong">Replay demo.</strong> Recorded runs of the real pipeline on
-          synthetic data. Nothing here touches a real system.
-        </p>
       </SheetContent>
     </Sheet>
   );

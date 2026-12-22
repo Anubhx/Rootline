@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { ConfidenceMeter } from "@/components/badges";
 import { Citations } from "@/components/evidence/chip";
 import { ActionCard, type Decision } from "@/components/investigation/approval";
+import { Timeline } from "@/components/investigation/timeline";
 import { SectionLabel } from "@/components/page";
 import { changeLabel } from "@/lib/derive";
 import { CATEGORY_LABEL } from "@/lib/format";
@@ -51,7 +52,7 @@ export function Verdict({ f }: { f: Fixture }) {
           <CircleHelp className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
         )}
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ok ? "Most likely cause" : "Result"}
           </p>
           <h2 className="mt-0.5 text-lg font-semibold leading-snug tracking-tight text-foreground-strong">
@@ -91,13 +92,26 @@ export function ReportPanel({
   const inv = f.investigation;
   const r = inv.report;
   let i = 0;
+  // The timeline already states these, so the list below holds only what it does not.
+  const timed = new Set(inv.timeline.map((e) => e.title));
+  const facts = r.facts.filter((c) => !timed.has(c.text));
   return (
     <div className="space-y-6">
       <Verdict f={f} />
 
-      <Section index={i++} title="What the records show" hint="Computed by code from the records. Click a number to open its record.">
+      <Section index={i++} title="Suggested next steps" hint="Reads run freely. Anything that changes a system waits for an approver.">
         <ul className="space-y-2.5">
-          {r.facts.map((c, k) => (
+          {r.actions.map((a, k) => (
+            <ActionCard key={k} action={a} decision={decisions[k]} onDecide={(d) => onDecide(k, d)} />
+          ))}
+        </ul>
+      </Section>
+
+      <Timeline f={f} />
+
+      <Section index={i++} title="What the records add up to" hint="Computed by code from the records. Click a number to open its record.">
+        <ul className="space-y-2.5">
+          {facts.map((c, k) => (
             <li key={k} className="flex gap-2 text-sm text-foreground">
               <span className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden="true" />
               <span>
@@ -107,6 +121,7 @@ export function ReportPanel({
           ))}
         </ul>
       </Section>
+
 
       <Section index={i++} title="Interpretation" hint="The only part a model may write. Every claim must cite a real record.">
         {r.interpretation.length === 0 ? (
@@ -119,7 +134,7 @@ export function ReportPanel({
               <li key={k} className="rounded-md border bg-card p-3">
                 <p className="text-sm text-foreground-strong">{c.text}</p>
                 <p className="mt-1.5 text-xs text-muted-foreground">
-                  <span className="font-medium capitalize text-foreground">{c.confidence} confidence.</span> {c.confidence_reason}
+                  <span className="inline-block font-medium text-foreground first-letter:uppercase">{c.confidence} confidence.</span> {c.confidence_reason}
                 </p>
                 <div className="mt-2">
                   <Citations ids={c.evidence_ids} />
@@ -178,13 +193,6 @@ export function ReportPanel({
         </Section>
       )}
 
-      <Section index={i++} title="Suggested next steps" hint="Reads run freely. Anything that changes a system waits for an approver.">
-        <ul className="space-y-2.5">
-          {r.actions.map((a, k) => (
-            <ActionCard key={k} action={a} decision={decisions[k]} onDecide={(d) => onDecide(k, d)} />
-          ))}
-        </ul>
-      </Section>
 
       {r.unknowns.length > 0 && (
         <Section index={i++} title="What we do not know">

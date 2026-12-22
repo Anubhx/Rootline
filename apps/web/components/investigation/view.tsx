@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, FastForward, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronLeft, FastForward, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { SeverityBadge } from "@/components/badges";
@@ -8,6 +8,7 @@ import { TimelineChart } from "@/components/charts/timeline-chart";
 import { EvidenceDrawer } from "@/components/evidence/drawer";
 import { EvidenceProvider } from "@/components/evidence/provider";
 import type { Decision } from "@/components/investigation/approval";
+import { CopySummary } from "@/components/investigation/copy-summary";
 import { AuditPanel } from "@/components/investigation/audit-panel";
 import { EvidencePanel } from "@/components/investigation/evidence-panel";
 import { ReportPanel } from "@/components/investigation/report-panel";
@@ -18,6 +19,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { usePlayback } from "@/hooks/use-playback";
 import { citationOrderOf, onsetsOf, orderedSeries } from "@/lib/derive";
 import { clock } from "@/lib/format";
+import { handover } from "@/lib/triage";
 import type { Fixture } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -35,6 +37,7 @@ export function InvestigationView({ f }: { f: Fixture }) {
   const [decisions, setDecisions] = useState<Record<number, Decision>>({});
   const order = useMemo(() => citationOrderOf(f), [f]);
   const wasDone = useRef(false);
+  const [showSteps, setShowSteps] = useState(false);
 
   // On a phone, hand the reader over to the report as soon as it is ready.
   useEffect(() => {
@@ -43,7 +46,6 @@ export function InvestigationView({ f }: { f: Fixture }) {
     else wasDone.current = true;
   }, [done]);
 
-  const pending = inv.report.actions.filter((a, i) => a.requires_approval && !decisions[i]).length;
   const col = (t: Tab) => cn("min-w-0", tab !== t && "max-lg:hidden");
 
   return (
@@ -70,6 +72,7 @@ export function InvestigationView({ f }: { f: Fixture }) {
                 Skip to result
               </Button>
             )}
+            {done && <CopySummary text={() => handover(f, decisions)} />}
             {done && (
               <Button variant="outline" onClick={() => { replay(); setDecisions({}); setTab("steps"); }} className="gap-1.5">
                 <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -82,13 +85,6 @@ export function InvestigationView({ f }: { f: Fixture }) {
         <div role="status" aria-live="polite" className="sr-only">
           {done ? `Investigation finished. ${inv.report.headline}` : `Investigating, step ${shown} of ${inv.events.length}`}
         </div>
-
-        {pending > 0 && done && (
-          <p role="status" className="mb-4 rounded-md border border-warning/40 bg-warning-subtle px-3 py-2 text-[13px] text-foreground">
-            <strong className="font-medium">Paused for approval.</strong> {pending} proposed change
-            {pending === 1 ? "" : "s"} will not run until an approver decides.
-          </p>
-        )}
 
         <nav aria-label="Sections" className="sticky top-12 z-10 -mx-4 mb-4 flex border-b bg-background px-4 sm:-mx-6 sm:px-6 lg:hidden">
           {TABS.map((t) => (
@@ -107,20 +103,13 @@ export function InvestigationView({ f }: { f: Fixture }) {
           ))}
         </nav>
 
-        <div className="grid gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-0 xl:grid-cols-[15rem_minmax(0,1fr)_20rem]">
-          <div className={cn(col("steps"), "lg:row-span-2 lg:pr-6 xl:row-span-1")}>
-            <div className="space-y-6 lg:sticky lg:top-16">
-              <section aria-label="Steps">
-                <SectionLabel>Steps</SectionLabel>
-                <div className="mt-2">
-                  <StepsPanel f={f} shown={shown} done={done} />
-                </div>
-              </section>
-              <AuditPanel f={f} decisions={decisions} started={shown > 0} />
-            </div>
-          </div>
-
-          <div className={cn(col("report"), "lg:col-start-2 lg:row-start-1 lg:border-l lg:pl-6 xl:pr-6")}>
+        <div
+          className={cn(
+            "grid gap-6 lg:items-start",
+            done ? "lg:grid-cols-[minmax(0,1fr)_20rem]" : "lg:grid-cols-[18rem_minmax(0,1fr)]",
+          )}
+        >
+          <div className={cn(col("report"), !done && "lg:col-start-2 lg:row-start-1", done && "lg:row-span-2")}>
             {done ? (
               <div className="space-y-6">
                 <ReportPanel f={f} decisions={decisions} onDecide={(i, d) => setDecisions((p) => ({ ...p, [i]: d }))} />
@@ -156,17 +145,36 @@ export function InvestigationView({ f }: { f: Fixture }) {
             )}
           </div>
 
-          <div className={cn(col("evidence"), "lg:col-start-2 lg:row-start-2 lg:border-l lg:pl-6 lg:pt-6 xl:col-start-3 xl:row-start-1 xl:pt-0")}>
-            {done ? (
-              <EvidencePanel f={f} />
-            ) : (
-              <div aria-busy="true" className="space-y-3">
-                <Skeleton className="h-4 w-20" />
-                <Skeleton className="h-16 w-full" />
-                <Skeleton className="h-16 w-full" />
-              </div>
-            )}
+          <div className={cn(col("steps"), !done ? "lg:col-start-1 lg:row-start-1" : "lg:col-start-2 lg:row-start-2")}>
+            <div className="space-y-6">
+              <section aria-label="Steps">
+                {done ? (
+                  <button
+                    type="button"
+                    aria-expanded={showSteps}
+                    onClick={() => setShowSteps((v) => !v)}
+                    className="flex w-full items-center justify-between gap-2 rounded-sm border-t pt-4 text-sm font-semibold text-foreground-strong max-lg:hidden"
+                  >
+                    How it got here
+                    <ChevronDown className={cn("size-4 transition-transform", showSteps && "rotate-180")} aria-hidden="true" />
+                  </button>
+                ) : (
+                  <SectionLabel>Steps</SectionLabel>
+                )}
+                <div className={cn("mt-2", done && !showSteps && "lg:hidden")}>
+                  <StepsPanel f={f} shown={shown} done={done} />
+                </div>
+              </section>
+              <AuditPanel f={f} decisions={decisions} started={shown > 0} />
+            </div>
           </div>
+
+          {done && (
+            <div className={cn(col("evidence"), "lg:col-start-2 lg:row-start-1")}>
+              <EvidencePanel f={f} />
+            </div>
+          )}
+          {!done && tab === "evidence" && <p className="text-[13px] text-muted-foreground lg:hidden">Evidence appears when the run finishes.</p>}
         </div>
       </div>
       <EvidenceDrawer />

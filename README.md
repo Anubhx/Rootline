@@ -4,13 +4,66 @@
 
 [![ci](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml/badge.svg)](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml)
 
-![A 37-second tour: the incident queue, an investigation, a citation opened, an approved rollback and an inconclusive result](docs/assets/demo.gif)
+## Demo
+
+<p align="center">
+  <em>Recorded with deterministic synthetic incident data — every tile shows code-first onset math, citation verification, role-gated approvals, and evaluation checks.</em>
+</p>
+
+<table width="100%">
+  <tr>
+    <td width="54%" align="center" valign="top">
+      <img src="docs/assets/bento/incident-queue.gif" alt="Rootline incident queue with status badges" width="100%" />
+      <br />
+      <sub><strong>01 · Incident Queue</strong> — Conclusive, cleared &amp; inconclusive triage</sub>
+    </td>
+    <td width="46%" align="center" valign="top">
+      <img src="docs/assets/bento/timeline-chart.gif" alt="Deterministic baseline latency and deploy onset chart" width="100%" />
+      <br />
+      <sub><strong>02 · Baseline &amp; Onset</strong> — Code-computed spike correlated to deploy</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/bento/citation-verify.gif" alt="Citation verifier removing unknown evidence IDs" width="100%" />
+      <br />
+      <sub><strong>03 · Citation Verifier</strong> — Deletes unverified IDs &amp; links evidence drawer</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <img src="docs/assets/bento/investigation-steps.gif" alt="LangGraph investigation pipeline steps and budget" width="100%" />
+      <br />
+      <sub><strong>04 · Investigation Graph</strong> — Budgeted steps from intake to verified report</sub>
+    </td>
+  </tr>
+</table>
+
+<table width="100%">
+  <tr>
+    <td width="52%" align="center" valign="top">
+      <img src="docs/assets/bento/approval-gate.gif" alt="Role-gated rollback approval and audit trail" width="100%" />
+      <br />
+      <sub><strong>05 · Role-Gated Approval</strong> — Viewer refused, approver logged to audit</sub>
+    </td>
+    <td width="48%" align="center" valign="top">
+      <img src="docs/assets/bento/eval-scorecard.gif" alt="Deterministic evaluation scorecard across 10 incidents" width="100%" />
+      <br />
+      <sub><strong>06 · Evaluation Matrix</strong> — 8/8 dev · 2/2 held-out · 0 decoys blamed</sub>
+    </td>
+  </tr>
+</table>
 
 **Live demo:** [rootline-byanubhav.vercel.app](https://rootline-byanubhav.vercel.app). It replays recorded runs on synthetic data, so no sign-in is needed. Try the bad deploy, the misleading deploy and the missing-telemetry incidents.
 
 **Technical report:** [`docs/report/report.pdf`](docs/report/report.pdf), 30 pages covering the design, how each rule is enforced, the evidence, and what is still missing.
 
-<sub>[Watch it in 4K](docs/assets/demo-4k.mp4). The screens are captured from the real app by [`record-demo.mjs`](apps/web/scripts/record-demo.mjs) and animated with [Remotion](scripts/demo/video).</sub>
+<details>
+  <summary>Full 37-second tour (GIF &amp; 4K MP4)</summary>
+  <br />
+  <p><a href="docs/assets/demo.gif">Full tour GIF</a> · <a href="docs/assets/demo-4k.mp4">Watch in 4K</a> — captured from the real app by <a href="apps/web/scripts/record-demo.mjs"><code>record-demo.mjs</code></a> and animated with <a href="scripts/demo/video">Remotion</a>.</p>
+</details>
 
 ## The idea
 

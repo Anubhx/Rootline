@@ -15,15 +15,27 @@ async function finishRun(page: Page) {
   await expect(page.getByRole("button", { name: "Replay" })).toBeVisible();
 }
 
-test("home lists all eight incidents and says it is a replay", async ({ page }) => {
-  await page.goto("/");
+test("the queue lists all eight incidents and says it is a replay", async ({ page }) => {
+  await page.goto("/incidents");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Incidents");
   await expect(page.getByRole("contentinfo")).toContainText("Replay demo");
   await expect(page.getByText("8 of 8")).toBeVisible();
 });
 
-test("filters narrow the list and can be cleared", async ({ page }) => {
+test("the landing page leads to an investigation and opens a record", async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Find what broke. Check every claim.");
+  const records = page.getByRole("group", { name: "Claims from the recorded run" });
+  const second = records.getByRole("button").nth(1);
+  await second.click();
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("region", { name: "Raw record" })).toContainText("met:checkout:error_rate:053");
+  await page.getByRole("link", { name: "Run an investigation" }).first().click();
+  await expect(page).toHaveURL(/incidents\/bad_deploy$/);
+});
+
+test("filters narrow the list and can be cleared", async ({ page }) => {
+  await page.goto("/incidents");
   await page.getByLabel("Filter incidents").fill("zzz-no-such-thing");
   await expect(page.getByRole("heading", { name: "No incidents match" })).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -31,7 +43,7 @@ test("filters narrow the list and can be cleared", async ({ page }) => {
 });
 
 test("scenario 1: run, open a citation, and see the evidence record", async ({ page }, info) => {
-  await page.goto("/");
+  await page.goto("/incidents");
   await page.getByRole("link", { name: "the bad deploy", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Bad checkout deploy");
   await page.getByRole("link", { name: "Run investigation" }).click();
@@ -130,7 +142,7 @@ test("health says plainly that the demo has no API", async ({ page }) => {
 
 test("keyboard: skip link works and Ctrl+K opens search", async ({ page }, info) => {
   test.skip(isMobile(info.project.name), "keyboard shortcut is a desktop affordance");
-  await page.goto("/");
+  await page.goto("/incidents");
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: /skip to main content/i })).toBeFocused();
   await page.keyboard.press("Control+k");
@@ -140,7 +152,7 @@ test("keyboard: skip link works and Ctrl+K opens search", async ({ page }, info)
   await expect(page).toHaveURL(/memory_leak/);
 });
 
-for (const path of ["/", "/about", "/evaluation", "/incidents/bad_deploy", "/incidents/missing_telemetry/investigate"]) {
+for (const path of ["/", "/incidents", "/about", "/evaluation", "/incidents/bad_deploy", "/incidents/missing_telemetry/investigate"]) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
     await page.goto(path);
     if (path.endsWith("/investigate")) await finishRun(page);

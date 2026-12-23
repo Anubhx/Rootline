@@ -9,7 +9,7 @@ type Item = { href: string; label: string; Icon: LucideIcon };
 
 // Only routes that exist. Screens are added to this list as their phase lands.
 export const NAV_ITEMS: Item[] = [
-  { href: "/", label: "Incidents", Icon: Inbox },
+  { href: "/incidents", label: "Incidents", Icon: Inbox },
   { href: "/evaluation", label: "Evaluation", Icon: Gauge },
   { href: "/about", label: "How it works", Icon: BookOpenText },
   { href: "/health", label: "Health", Icon: Activity },
@@ -20,7 +20,7 @@ export function Nav({ onNavigate, className }: { onNavigate?: () => void; classN
   return (
     <nav aria-label="Primary" className={cn("flex flex-col gap-0.5", className)}>
       {NAV_ITEMS.map(({ href, label, Icon }) => {
-        const current = href === "/" ? pathname === "/" || pathname.startsWith("/incidents") : pathname.startsWith(href);
+        const current = pathname.startsWith(href);
         return (
           <Link
             key={href}

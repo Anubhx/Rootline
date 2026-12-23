@@ -49,7 +49,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
 
   return (
     <PageContainer wide>
-      <Link href="/" className="mb-3 inline-flex items-center gap-1 rounded-sm text-[13px] text-muted-foreground hover:text-foreground-strong">
+      <Link href="/incidents" className="mb-3 inline-flex items-center gap-1 rounded-sm text-[13px] text-muted-foreground hover:text-foreground-strong">
         <ChevronLeft className="size-4" aria-hidden="true" />
         All incidents
       </Link>

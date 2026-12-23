@@ -35,7 +35,7 @@ async function shot(name, marks = {}) {
   shots[name] = boxes;
 }
 
-await page.goto(BASE + "/");
+await page.goto(BASE + "/incidents");
 await page.evaluate(() => localStorage.setItem("rootline-role", "responder"));
 await page.reload();
 const open = page.getByRole("link", { name: "the bad deploy", exact: true });

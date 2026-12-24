@@ -4,6 +4,12 @@
 
 [![ci](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml/badge.svg)](https://github.com/Anubhx/Rootline/actions/workflows/ci.yml)
 
+## Launch video
+
+[![Rootline launch video. Opens the portfolio page with the player.](docs/brag.jpg)](https://anubhx.runs-on.dev/#/works/rootline)
+
+Watch it on [my portfolio](https://anubhx.runs-on.dev/#/works/rootline) or download [docs/brag.mp4](docs/brag.mp4). About 20 seconds, with sound.
+
 ## Demo
 
 <p align="center">
